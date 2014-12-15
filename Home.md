@@ -13,4 +13,4 @@ WebWorkers をそのまま使う場合に比べて、以下の便利な機能を
 
 
 
-[WebWorkers] http://caniuse.com/#feat=webworkers
+[WebWorkers]: http://caniuse.com/#feat=webworkers
