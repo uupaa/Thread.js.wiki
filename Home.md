@@ -1,4 +1,5 @@
-Thread.js は JavaScript の [WebWorkers] の機能をラップし、より使いやすい形で提供するラッパーライブラリです。
+Thread.js は JavaScript の [WebWorkers] の機能をラップし、より使いやすい形で提供するラッパーライブラリです。  
+WebWorkers については、[WebWorkersの勘所](WebWorkers-Crux) もご覧ください。
 
 HTML の `<script>` 内で動作する JavaScript を MainThread(MT)と呼び、new Worker() から起動されるスレッドを WorkerThread(WT)と呼びます。  
 JavaScript におけるスレッドは、いわゆる軽量プロセスとは大きく趣が異なりますが、便宜上スレッドと呼称します。
