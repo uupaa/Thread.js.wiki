@@ -88,6 +88,52 @@ WT の終了を許可する場合は ready を、終了を拒否する場合は 
 
 Thread#post(key:UINT32, value:Any, postback:Function = null, transfer:TransferableObjectArray = null):void は、MT ⇔ WT 間でメッセージを送信します。  
 
+### MT における動作
+
+- key には 0x00000000 から 0xffffffff までの任意の値を指定できます
+- value には [structured clone](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm) にある型を指定できます。
+
+通常は value のコピーが作成され送信されますが、value が ArrayBuffer の場合は transfer を指定することでメモリのコピーを作らずに送信できます。
+
+postback に function(key:UINT32, value:Any, postback:UINT32, event:Event):void を指定すると、ポストバック機能が利用できます。
+
+#### ポストバック機能
+
+ポストバック機能は、WT に対してジョブを与え、WT で処理した結果を MT に送り返し、結果を postback 関数で受け取る機能です。
+
+```js
+// MainThread.js
+var thread = new Thread(..., handlePost, handleClose);
+
+thread.post(1, 2, handlePostback);
+
+
+function handlePost(key, value, postback, event) {
+    // postback 機能を使った場合は、handlePost はコールバックされません
+}
+function handlePostback(key, value, postback, event) {
+    // postback 機能を使った場合は、handlePostback がコールバックされます
+    console.log(key);   // 1
+    console.log(value); // 4 = 2 * 2
+}
+```
+
+```js
+// WorkerThread.js
+
+importScripts("lib/Thread.js");
+
+var thread = new Thread("", function(key, value, postback, event) {
+
+    thread.post(key, value * 2, postback); // 引数で渡された postback を第三引数に渡します
+
+}, function(ready, cancel) {
+});
+```
+
+
+### WT における動作
+
 - key には 0x00000000 から 0xffffffff までの任意の値を指定できます
 - value には [structured clone](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm) にある型を指定できます。
 
@@ -201,3 +247,4 @@ var pool = new ThreadPool([
 
 pool.post(123, "HELLO");
 ```
+
