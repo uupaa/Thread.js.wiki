@@ -1,2 +1,3 @@
 - [Home](./Home)
     - [Thread](./Thread)
+- [Crux](./Crux) 勘所
