@@ -5,7 +5,7 @@ Thread.js の使い方について、例を交えながら説明していきま�
 - [Basic](#simple)
 - [Postback](#postback)
 - [Transferable](#transferable)
-- [Thread Close](#threadclose)
+- [Thread Close](#thread-close)
 
 ## Basic
 
