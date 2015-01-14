@@ -256,7 +256,7 @@ var thread = new Thread("", function(event, key, value) {
 なおメインスレッドで、Thread#close(-1) とした場合は、即座に強制終了させます。  
 この場合の exitCode は EXIT_FORCE になります。
 
-### MessagePack
+## MessagePack
 
 [Codec.MessagePack](https://github.com/uupaa/Codec.js/wiki/MessagePack) と組み合わせて使用する例です。
 
