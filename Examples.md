@@ -281,7 +281,7 @@ var thread = new Thread("", function(event, key, value) {
     });
 ```
 
-```
+```js
 // thread11.js
 
 importScripts("../node_modules/uupaa.codec.js/lib/Codec.js");
