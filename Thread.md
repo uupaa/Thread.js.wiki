@@ -1,3 +1,6 @@
+Thread.js の API の一覧です。  
+使い方については [Examples](./Examples) も参照してください。
+
 # Thread API
 
 - [new Thread](#new-thread) インスタンスを作成します
