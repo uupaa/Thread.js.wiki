@@ -31,6 +31,15 @@
     | Thread.FORCE   | 2     | ユーザの指示でワーカースレッドを強制終了しました。<br />Thread#close(-1) による強制終了で、この終了コードで発生します |
     | Thread.TIMEOUT | 3     | タイムアウトしたためワーカースレッドを強制終了しました。<br />Thread#close(timeout) で、この終了コードが発生します |
 
+```js
+var thread = new Thread("thread.js", function(event, key, value) {
+        console.log(key, value);
+    }, function(exitCode) {
+    });
+
+thread.post(null, "HELLO", "WORKER");
+```
+
 ### in WorkerThread
 
 ワーカースレッドで new Thread(script:URLString = "", handlePost:Function = null, handleClose:Function = null) を行うと、ワーカースレッド用の Thread インスタンスを生成します。
@@ -45,6 +54,15 @@
     - 即座に終了できない場合は no() を実行すると、終了要求を拒否できます。
         - 非同期処理を実行中などは no() を実行し、安全に終了可能になったタイミングで thread.close() を行い自分自身を終了させてください
     - メインスレッド側で指定した timeout 時間を過ぎても yes() または no() を実行しない場合は、ワーカースレッドが強制終了させられる場合があります
+
+```js
+var thread = new Thread("", function(event, key, value) {
+        thread.post(event, key, value);
+    }, function(yes, no) {
+        yes();
+    });
+
+```
 
 ## Thread.prototype.post
 
