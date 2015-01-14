@@ -3,15 +3,17 @@ Thread.js の API の一覧です。
 
 # Thread API
 
-- [new Thread](#new-thread) インスタンスを作成します
-- [Thread#post](#threadprototypepost) スレッドにメッセージを送信します
-- [Thread#close](#threadprototypeclose) ワーカースレッドを終了します
-- [Thread#isAlive](#threadprototypeisalive) ワーカースレッドが動作していればtrueを返します
-- [new ThreadPool](#threadpool) スレッドプールを作成します
-- [ThreadPool#post](#threadpoolprototyperepost) プールされている何れかの Thread を使いワーカースレッドにメッセージを送信します
-- [ThreadPool#add](#threadpoolprototypeadd) スレッドプールに Thread のインスタンスを追加します
-- [ThreadPool#remove](#threadpoolprototyperemove) スレッドプールから Thread のインスタンスを削除します
-- [ThreadPool#clear](#threadpoolporottypeclear) スレッドプールをクリアします
+- Thread.js
+    - [new Thread](#new-thread) インスタンスを作成します
+    - [Thread#post](#threadprototypepost) スレッドにメッセージを送信します
+    - [Thread#close](#threadprototypeclose) ワーカースレッドを終了します
+    - [Thread#isAlive](#threadprototypeisalive) ワーカースレッドが動作していればtrueを返します
+- ThreadPool.js
+    - [new ThreadPool](#threadpool) スレッドプールを作成します
+    - [ThreadPool#post](#threadpoolprototyperepost) プールされている何れかの Thread を使いワーカースレッドにメッセージを送信します
+    - [ThreadPool#add](#threadpoolprototypeadd) スレッドプールに Thread のインスタンスを追加します
+    - [ThreadPool#remove](#threadpoolprototyperemove) スレッドプールから Thread のインスタンスを削除します
+    - [ThreadPool#clear](#threadpoolporottypeclear) スレッドプールをクリアします
 
 ## new Thread
 
@@ -238,6 +240,5 @@ var pool = new ThreadPool([
 
 pool.post(null, 123, "HELLO");
 ```
-
 
 
