@@ -1,220 +1,112 @@
-## Thread.js の使用例
+# Thread API
 
-以下は、MainThread(MT) から WorkerThread(WT) にメッセージ("HELLO")を渡し、WT で加工したメッセージ("HELLO WORLD")を MT で受け取るコードの例です。
-
-```js
-<script src="lib/Thread.js"></script>
-<script>
-// MainThread.js
-
-var thread = new Thread("WorkerThread.js", function(key, value, postback, event) {
-    console.log(value); // -> "HELLO WORLD";
-}, function(exitCode, errorMessage) {
-});
-
-var key = Date.now() & 0xffffffff;
-var value = "HELLO";
-thread.post(key, value); // [1] WT に "HELLO" を送る
-</script>
-```
-
-```js
-// WorkerThread.js
-
-importScripts("lib/Thread.js");
-
-var thread = new Thread("", function(key, value, postback, event) { // [2]
-    thread.post(key, value + " WORLD"); // [3] MT に "HELLO WORLD" を送る
-}, function(ready, cancel) {
-});
-```
-
-# API
-
-- [new Thread](#thread) インスタンスを作成します
-- [Thread#post](#threadprototypepost) WT または MT にメッセージを送信します
-- [Thread#close](#threadprototypeclose) WT を終了します
-- [Thread#isAlive](#threadprototypeisalive) WT が終了していなければtrueを返します
+- [new Thread](#new-thread) インスタンスを作成します
+- [Thread#post](#threadprototypepost) スレッドにメッセージを送信します
+- [Thread#close](#threadprototypeclose) ワーカースレッドを終了します
+- [Thread#isAlive](#threadprototypeisalive) ワーカースレッドが動作していればtrueを返します
 - [new ThreadPool](#threadpool) スレッドプールを作成します
-- [ThreadPool#post](#threadpoolprototyperepost) いずれかの WT にメッセージを送信します
+- [ThreadPool#post](#threadpoolprototyperepost) プールされている何れかの Thread を使いワーカースレッドにメッセージを送信します
 - [ThreadPool#add](#threadpoolprototypeadd) スレッドプールに Thread のインスタンスを追加します
 - [ThreadPool#remove](#threadpoolprototyperemove) スレッドプールから Thread のインスタンスを削除します
 - [ThreadPool#clear](#threadpoolporottypeclear) スレッドプールをクリアします
 
-## Thread
+## new Thread
 
-new Thread(script:URLString, handlePost:Function, handleClose:Function) で Thread インスタンスを生成します。
+### in MainThread
 
-Thread は MT と WT の両方で使用できますが、一部の動作が異なります。
+メインスレッドで new Thread(script:URLString = "", handlePost:Function = null, handleClose:Function = null) を行うと、メインスレッド用の Thread インスタンスを生成します。
 
-### MT における動作
+- script には WorkerThread として動作する JavaScript のURLを指定します。
+- handlePost には handlePost(event:Event, key:Any, value:Any):void を引数にとるコールバック関数を指定します。
+    - handlePost はワーカースレッドで Thread#post(event, key, value) が実行されたタイミングで呼ばれます。
+    - key と value には、ワーカースレッドから渡された値が格納されています。
+- handleClose には handleClose(exitCode:Integer):void を引数にとるコールバック関数を指定します。
+    - handleClose はワーカースレッドが終了したタイミングで呼ばれます。
+    - exitCode にはワーカースレッドの終了コードが格納されています。
 
-script には WT のソースコードのパスを指定します。
+    | exitCode       | value | note    |
+    |----------------|-------|---------|
+    | Thread.OK      | 0     | ワーカースレッドは正常終了しました |
+    | Thread.ERROR   | 1     | 例外が発生したためワーカースレッドを強制終了しました |
+    | Thread.FORCE   | 2     | ユーザの指示でワーカースレッドを強制終了しました。<br />Thread#close(-1) による強制終了で、この終了コードで発生します |
+    | Thread.TIMEOUT | 3     | タイムアウトしたためワーカースレッドを強制終了しました。<br />Thread#close(timeout) で、この終了コードが発生します |
 
-handlePost は handlePost(key:UINT32, value:Any, postback:UINT32, event:Event):void を引数にとるコールバック関数を指定します。
+### in WorkerThread
 
-key と value は WT の Thread#post(key, value) から渡された値です。
+ワーカースレッドで new Thread(script:URLString = "", handlePost:Function = null, handleClose:Function = null) を行うと、ワーカースレッド用の Thread インスタンスを生成します。
 
-handlePost は WT からのメッセージを受け取ったタイミングでコールバックします。  
-WT 終了後に handleClose(exitCode:Integer, errorMessage:String):void の形でコールバックされます。  
-exitCode には終了コードが格納されています。  
-
-| exitCode       | value | note    |
-|----------------|-------|---------|
-| Thread.OK      | 0     | WT は正常終了しました |
-| Thread.ERROR   | 1     | 例外が発生したため WT を強制終了しました。<br />詳細は errorMessage に格納されています |
-| Thread.FORCE   | 2     | ユーザの指示で WT を強制終了しました。<br />Thread#close(-1) による強制終了で、この終了コードで発生します |
-| Thread.TIMEOUT | 3     | タイムアウトしたため WT を強制終了しました。<br />Thread#close(timeout) で、この終了コードが発生します |
-
-
-### WT における動作
-
-script の値は無効です(無視されます)。
-
-handlePost は handlePost(key:UINT32, value:Any, postback:UINT32, event:Event):void を引数にとるコールバック関数を指定します。
-
-key と value は WT の Thread#post(key, value) から渡された値です。
-
-handlePost は MT からのメッセージを受け取ったタイミングでコールバックします。  
-MT からの Thread#close を受けて handleClose(ready:Function, cancel:Function):void の形でコールバックされます。  
-WT の終了を許可する場合は ready を、終了を拒否する場合は cancel を実行してください。  
-
-- WT を終了しても問題がない場合は、必要な終了処理を施した後で ready を実行してください(Thread.OK で終了します)
-- WT を終了できない場合は、cancel を実行してください。cancel を実行すると MT側の Thread#close 処理は中断されます(WTは終了しません)
-- MT 側で指定した timeout 時間を過ぎても ready または cancel を実行しない場合は、WTが強制的に終了します(Thread.TIMEOUT になります)
-
+- ワーカースレッドでは script の値は無効です。空文字列("") を指定してください。
+- handlePost には handlePost(event:Event, key:Any, value:Any):void を引数にとるコールバック関数を指定します。
+    - handlePost はメインスレッドで Thread#post(event, key, value) が実行されたタイミングで呼ばれます
+    - key と value には、メインスレッドから渡された値が格納されています。
+- handleClose には handleClose(yes:Function, no:Function):void を引数にとるコールバック関数を指定します。
+    - handleClose はメインスレッドで thread.close() が実行されたタイミングで呼ばれます。
+    - 必要な終了処理を行い yes() を実行すると、ワーカースレッドが安全に終了します。
+    - 即座に終了できない場合は no() を実行すると、終了要求を拒否できます。
+        - 非同期処理を実行中などは no() を実行し、安全に終了可能になったタイミングで thread.close() を行い自分自身を終了させてください
+    - メインスレッド側で指定した timeout 時間を過ぎても yes() または no() を実行しない場合は、ワーカースレッドが強制終了させられる場合があります
 
 ## Thread.prototype.post
 
-Thread#post(key:UINT32, value:Any, postback:Function = null, transfer:TransferableObjectArray = null):void は、MT ⇔ WT 間でメッセージを送信します。  
+### in MainThread
 
-### MT における動作
+メインスレッドで Thread#post(event:Event, key:Any, value:Any, transfer:TransferableObjectArray = null, fn:PostbackFunction = null):void を行うと、ワーカースレッドに key と value を送信します。
 
-- key には 0x00000000 から 0xffffffff までの任意の値を指定できます
-- value には [structured clone](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm) にある型を指定できます。
+- メインスレッドでは event に null を指定してください。
+- key と value には[Structured cloneがサポートしている型の一覧](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm#Supported_types) にある任意の値を指定できます。
+- transfer に ArrayBuffer の配列を指定すると、メモリコピーを抑止できます。
+    - [こちらの例](https://github.com/uupaa/Thread.js/wiki/Examples#transferable) を参照してください
+- fn に ポストバック関数を指定すると、ポストバック機能が利用できます。
+    - ポストバック機能は、ワーカースレッドに対してジョブを与え、ワーカースレッドで処理した結果をメインスレッドに送り返し、その結果をポストバック関数で受け取る機能です。
+    - ポストバック機能を使ってメッセージを送った場合は、そのジョブに関しては handlePost 関数は呼ばれず、結果が直接ポストバック関数に送られます。
+    - ポストバック関数は fn(event:Event, key:Any, value:Any):void の形でコールバックされます
+    - [こちらの例](https://github.com/uupaa/Thread.js/wiki/Examples#postback) を参照してください。
 
-通常は value のコピーが作成され送信されますが、value が ArrayBuffer の場合は transfer を指定することでメモリのコピーを作らずに送信できます。
+ワーカースレッドで Thread#post(event:Event, key:Any, value:Any, transfer:TransferableObjectArray = null):void を行うと、メインスレッドに key と value を送信します。
 
-postback に function(key:UINT32, value:Any, postback:UINT32, event:Event):void を指定すると、ポストバック機能が利用できます。
-
-#### ポストバック機能
-
-ポストバック機能は、WT に対してジョブを与え、WT で処理した結果を MT に送り返し、結果を postback 関数で受け取る機能です。
-
-```js
-// MainThread.js
-var thread = new Thread(..., handlePost, handleClose);
-
-thread.post(1, 2, handlePostback);
-
-
-function handlePost(key, value, postback, event) {
-    // postback 機能を使った場合は、handlePost はコールバックされません
-}
-function handlePostback(key, value, postback, event) {
-    // postback 機能を使った場合は、handlePostback がコールバックされます
-    console.log(key);   // 1
-    console.log(value); // 4 = 2 * 2
-}
-```
-
-```js
-// WorkerThread.js
-
-importScripts("lib/Thread.js");
-
-var thread = new Thread("", function(key, value, postback, event) {
-
-    thread.post(key, value * 2, postback); // 引数で渡された postback を第三引数に渡します
-
-}, function(ready, cancel) {
-});
-```
-
-
-### WT における動作
-
-- key には 0x00000000 から 0xffffffff までの任意の値を指定できます
-- value には [structured clone](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm) にある型を指定できます。
-
-通常は value のコピーが作成され送信されますが、value が ArrayBuffer の場合は transfer を指定することでメモリのコピーを作らずに送信できます。
-
-- WT で transfer を使うためには Thread["ALLOW_TRANSFERABLE_OBJECT"] に true を指定する必要があります
-    - Chrome には[MessageChannelの実装に不具合があるため](https://code.google.com/p/chromium/issues/detail?id=334408) transfer はまだ利用できません。
-
-```js
-var thread = new Thread(...);
-
-// リテラルを送る
-thread.post(123, "HELLO");
-
-// Object を送る
-thread.post(234, { a: 1 });
-
-// transfer を使って、ArrayBuffer を送る
-var array = new Uint8Array([1,2,3]);
-thread.post(0, array.buffer, null, [array.buffer]);
-```
+- Thread#post の第一引数(event) には引数で貰った event をそのまま渡してください。
+    ```js
+    var thread = new Thread("", function(event, key, value) {
+            thread.post(event, key, value);
+        });
+    ```
+- key, value, transfer はメインスレッドと同様に機能します。
 
 ## Thread.prototype.close
-Thread#close(timeout:Integer = 10000):void は、ワーカースレッドを終了します。
 
+### in MainThread
 
-### MT における動作
+メインスレッドで Thread#close(timeout:Integer = 10000):void を行うとワーカースレッドを終了します。
 
-Thread#close() を使用すると、WT の handleClose(ready, cancel) が呼ばれます。  
-timeout には待機時間をms単位で指定できます。1000を指定すると1秒間待機します。  
-待機時間を過ぎても応答がない場合は WT を強制終了します。
-timeout に -1 を指定すると即座に WT を終了します。  
--1 を指定した場合は、WT の handleClose(ready, cancel) をコールバックしません。
+- Thread#close() を使用すると、ワーカースレッドの handleClose(yes, no) が呼ばれます。
+    - [こちらの例](https://github.com/uupaa/Thread.js/wiki/Examples#close-thread-by-mainthread) を参照してください。
+- timeout には待機時間をms単位で指定できます。1000を指定すると1秒間待機します。
+    - 待機時間を過ぎても応答がない場合はワーカースレッドを強制終了します。
+    - timeout に -1 を指定すると即座にワーカースレッドを終了します。
+    - -1 を指定した場合は、ワーカースレッドの handleClose(yes, no) をコールバックせず直接終了させます。
+    - [こちらの例](https://github.com/uupaa/Thread.js/wiki/Examples#close-thread-by-timeout) を参照してください。
 
-### WT における動作
+### in WorkerThread
 
-WT では timeout の値は無効です。
-WT で Thread#close() を使用すると、WT 自身を終了させ、MT の handleClose(Thread.OK, "") をコールバックします。
+ワーカースレッドで Thread#close():void を行うとワーカースレッドを終了します。
 
-```js
-// MainThread.js
-
-var thread = new Thread("WorkerThread.js", function(key, value, postback, event) {
-}, function(exitCode, errorMessage) { // [3]
-    if (exitCode === Thread.OK) {
-        console.log("ワーカースレッドが正常終了しました");
-    }
-});
-
-thread.close(); // [1] ワーカースレッドの handleClose(ready, cancel) を呼び終了可否を問う
-```
-
-```js
-// WorkerThread.js
-
-importScripts("lib/Thread.js");
-
-var thread = new Thread("", function(key, value, postback, event) {
-}, function(ready, cancel) {
-    // データの保存やコネクションのクローズなど
-    // 必要な終了処理をここで行います。
-    // 終了処理が完了したら、ready または cancel を実行します
-
-    ready(); // [2] 終了が可能な事をメインスレッドに通知
-});
-```
+- ワーカースレッドで Thread#close() を使用すると、ワーカースレッド自身を終了させ、メインスレッドの handleClose() をコールバックします。
+    - exitCode は Thread.OK になります。
+    - [こちらの例](https://github.com/uupaa/Thread.js/wiki/Examples#close-thread-by-workerthread) を参照してください。
 
 
 ## Thread.prototype.isAlive
 
-Thread#isAlive():Boolean は、MT で使用するメソッドです。  
-WT が終了していれば false を、終了していなければ true を返します。
-
+Thread#isAlive():Boolean は、メインスレッドで使用できるメソッドです。  
+ワーカースレッドが終了していれば false を、終了していなければ true を返します。
 
 ===============
-ThreadPool は MT で使用するクラスです。  
+ThreadPool は メインスレッドで使用するクラスです。  
 複数のスレッドを集約しておき、ジョブをローテーションで割り振る場合に便利です。
 
 ## ThreadPool
 
-new ThreadPool(threads:ThreadArray = []) は、Thread を格納するスレッドプールを作成します。
+new ThreadPool(threads:ThreadArray = []) は、Thread のインスタンスを格納するスレッドプールを作成します。
 
 ## ThreadPool.prototype.add
 
@@ -233,7 +125,7 @@ ThreadPool#clear():this は、スレッドプールから全ての thread を削
 
 ## ThreadPool.prototype.post
 
-ThreadPool#post(key:UINT32, value:Any, postback:Function = null, transfer:TransferableObjectArray = null):void は、WT にメッセージを送信します。  
+ThreadPool#post(event:Event, key:Any, value:Any, transfer:TransferableObjectArray = null, fn:PostbackFunction = null):void は、ワーカースレッドにメッセージを送信します。
 
 このメソッドは、スレッドプール内のスレッドを順番に使い [Thread#post](#threadprototypepost) を行います。
 
@@ -245,6 +137,7 @@ var pool = new ThreadPool([
             new Thread("worker-thread.js", handlePost, handleClose)
         ]);
 
-pool.post(123, "HELLO");
+pool.post(null, 123, "HELLO");
 ```
+
 
