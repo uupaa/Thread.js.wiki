@@ -216,7 +216,6 @@ var thread = new Thread("", function() {
 
 
 ```js
-```js
 var thread = new Thread("CloseThread3.js", function(event, key, value) {
     }, function(exitCode) {
         switch (exitCode) {
