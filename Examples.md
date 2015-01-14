@@ -1,6 +1,13 @@
 Thread.js の使い方について、例を交えながら説明していきます。
 
-## Simple
+# Index
+
+- [Basic](#simple)
+- [Postback](#postback)
+- [Transferable](#transferable)
+- [Thread Close](#threadclose)
+
+## Basic
 
 メインスレッドからワーカースレッドにメッセージ "HELLO" を渡し、ワーカースレッドで "HELLO WORLD" に加工したものを送り返すシンプルな例です。
 
@@ -248,4 +255,5 @@ var thread = new Thread("", function(event, key, value) {
 
 なおメインスレッドで、Thread#close(-1) とした場合は、即座に強制終了させます。  
 この場合の exitCode は EXIT_FORCE になります。
+
 
