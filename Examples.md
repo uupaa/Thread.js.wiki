@@ -164,10 +164,10 @@ new Thread(src, handlePost, handleClose) のように、インスタンス作成
 var thread = new Thread("CloseThread1.js", function(event, key, value) {
     }, function(exitCode) {
         switch (exitCode) {
-        case EXIT_OK:      // 正常終了しました
-        case EXIT_ERROR:   // ワーカースレッドでエラーが発生したため終了しました
-        case EXIT_FORCE:   // ワーカースレッドを強制終了しました
-        case EXIT_TIMEOUT: // ワーカースレッドの終了処理が応答を返さなかったため強制終了しました
+        case Thread.OK:      // 正常終了しました
+        case Thread.ERROR:   // ワーカースレッドでエラーが発生したため終了しました
+        case Thread.FORCE:   // ワーカースレッドを強制終了しました
+        case Thread.TIMEOUT: // ワーカースレッドの終了処理が応答を返さなかったため強制終了しました
         }
     });
 
