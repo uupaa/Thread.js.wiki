@@ -18,7 +18,10 @@ var value = "HELLO";
 thread.post(null, key, value); // ワーカースレッドに "HELLO" を送る
 ```
 
-こちらは、ワーカースレッドのコードです。  
+[Thread#post](./threadprototypepost) の key と value には Object, Array, 文字列, 数値など基本的な型の他に、
+[このエントリに書かれている型を使用できます](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm#Supported_types)。
+
+一方こちらは、ワーカースレッドのコードです。  
 メッセージを受けて加工し、メインスレッドに送り返します。
 
 ```js
@@ -29,8 +32,6 @@ var thread = new Thread("", function(event, key, value) {
         thread.post(event, key, value + " WORLD");
     });
 ```
-
-post() の key と value には Object, Array, 文字列, 数値など任意の値を指定できます( [一部使用できない型もあります](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm#Supported_types) )。
 
 
 ## Postback
@@ -44,7 +45,8 @@ thread.post(null, 1, 1, null, postbackHandler);
 thread.post(null, 2, 2, null, postbackHandler);
 
 function postbackHandler(event, key, value) {
-    console.log({ source: key, result: value }); // { source: 1, result: 2 }, { source: 2, result: 4 }
+    console.log({ source: key, result: value }); // { source: 1, result: 2 }
+                                                 // { source: 2, result: 4 }
 }
 ```
 
@@ -58,26 +60,26 @@ var thread = new Thread("", function(event, key, value) {
 
 ## Transferable
 
-post(, key, value ) の key と value の値は、実は毎回コピーが行われています。  
-この仕組は [Structured clone](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm#Supported_types) と呼ばれています。
+[Thread#post](./threadprototypepost)(, key, value ) の key と value の値は、実は毎回コピーが行われています。  
+この仕組は [Structured clone](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm) と呼ばれています。
 
-この Structured clone によるクローニングは少量のデータにおいては十分に高速ですが、実は物量に比例して遅くなってしまうため、 
+この Structured clone によるクローニングは少量のデータにおいては十分に高速ですが、物量に比例して遅くなってしまうため、
 
-- 画像処理やZipファイルのデコード結果など、大量のメモリはどうやって扱ったら良いの?
-- 通信による大量のメモリコピーを発生させたくない場合はどうしたら良いの?
+- 画像処理やデコードの結果など、大量のメモリを扱う場合はどうしたら良いの?
 - 大量のデータを扱ってもパフォーマンスは大丈夫なの?
 
 といった心配をしてしまう方もいる事でしょう。
 
-幸いにも Thread.js には、Transferable Object という仕組みが実装されており、この仕組を使うとメモリの所有権を他のスレッドに譲渡することができます。  
-C/C++をご存知の方は、メモリの先頭ポインタを渡すと考えるとイメージをつかみやすいでしょう。
+幸いにも Thread.js では [Transferable Object](https://developer.mozilla.org/ja/docs/Web/Guide/Performance/Using_web_workers) という仕組みを使用できます。  
+この仕組を使うとメモリをコピーせずに、所有権だけを他のスレッドに譲渡することができます。  
+(C/C++をご存知の方は、メモリの先頭ポインタを渡すと考えるとイメージがつかみやすいでしょうか)
 
-Transferable Object を使うと、メッセージのやり取りにおけるメモリのコピーを抑止しゼロコピーを実現することができます。
+Transferable Object を使うと、不要なメモリコピーを抑止する事ができます。
 
 ### MainThread to WorkerThread
-この例では、メインスレッド上の TypedArray の配列をワーカースレッドに譲渡しています。  
+この例では、メインスレッド上の TypedArray(Uint8Array) の配列をワーカースレッドに譲渡しています。  
 
-Transferable Object の機能を使うために、post の 第三引数(value) には ArrayBuffer を指定し、第四引数には `[ArrayBuffer]` を指定しています。
+Transferable Object の機能を使うために、[Thread#post](./threadprototypepost) の第四引数に `[ArrayBuffer]` を指定しています。
 
 ```js
 var thread = new Thread("TransferableThread1.js", function(event, key, value) {
