@@ -256,4 +256,48 @@ var thread = new Thread("", function(event, key, value) {
 なおメインスレッドで、Thread#close(-1) とした場合は、即座に強制終了させます。  
 この場合の exitCode は EXIT_FORCE になります。
 
+### MessagePack
 
+[Codec.MessagePack](https://github.com/uupaa/Codec.js/wiki/MessagePack) と組み合わせて使用する例です。
+
+```js
+    var thread = new Thread("thread11.js");
+
+    var packed = Codec.MessagePack.encode({
+            msg: "HELLO",
+            date1: new Date(),
+            date2: null,
+            data: new Uint8Array(10)
+        });
+
+    thread.post(null, 1, packed.buffer, [packed.buffer], function(event, key, value) {
+        var result = Codec.MessagePack.decode(new Uint8Array(value));
+        console.log(result.msg);   // -> "HELLO WORLD";
+        console.log(result.date1);
+        console.log(result.date2);
+        console.log(result.data);
+        test.done(pass());
+    });
+```
+
+```
+// thread11.js
+
+importScripts("../node_modules/uupaa.codec.js/lib/Codec.js");
+importScripts("../node_modules/uupaa.codec.js/lib/MessagePack.js");
+importScripts("../lib/Thread.js");
+
+var thread = new Thread("", function(event, key, value) {
+        var obj = Codec.MessagePack.decode(new Uint8Array(value));
+
+        obj.msg += " WORLD";
+        obj.date2 = new Date();
+        obj.data.set([ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+
+        var packed = Codec.MessagePack.encode(obj);
+
+        thread.post(event, key, packed.buffer, [packed.buffer]);
+    }, function(yes, no) {
+        yes();
+    });
+```
