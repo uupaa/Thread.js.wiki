@@ -1,3 +1,3 @@
 - [Home](./Home)
-    - [Thread](./Thread)
+    - [Thread API](./Thread)
     - [Examples](./Examples)
