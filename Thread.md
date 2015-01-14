@@ -17,7 +17,7 @@ Thread.js の API の一覧です。
 
 ### in MainThread
 
-メインスレッドで new Thread(script:URLString = "", handlePost:Function = null, handleClose:Function = null) を行うと、メインスレッド用の Thread インスタンスを生成します。
+メインスレッドで **new Thread(script:URLString = "", handlePost:Function = null, handleClose:Function = null)** を行うと、メインスレッド用の Thread インスタンスを生成します。
 
 - script には WorkerThread として動作する JavaScript のURLを指定します。
 - handlePost には handlePost(event:Event, key:Any, value:Any):void を引数にとるコールバック関数を指定します。
@@ -45,7 +45,7 @@ thread.post(null, "HELLO", "WORKER");
 
 ### in WorkerThread
 
-ワーカースレッドで new Thread(script:URLString = "", handlePost:Function = null, handleClose:Function = null) を行うと、ワーカースレッド用の Thread インスタンスを生成します。
+ワーカースレッドで **new Thread(script:URLString = "", handlePost:Function = null, handleClose:Function = null)** を行うと、ワーカースレッド用の Thread インスタンスを生成します。
 
 - ワーカースレッドでは script の値は無効です。空文字列("") を指定してください。
 - handlePost には handlePost(event:Event, key:Any, value:Any):void を引数にとるコールバック関数を指定します。
@@ -71,7 +71,7 @@ var thread = new Thread("", function(event, key, value) {
 
 ### in MainThread
 
-メインスレッドで Thread#post(event:Event, key:Any, value:Any, transfer:TransferableObjectArray = null, fn:PostbackFunction = null):void を行うと、ワーカースレッドに key と value を送信します。
+メインスレッドで **Thread#post(event:Event, key:Any, value:Any, transfer:TransferableObjectArray = null, fn:PostbackFunction = null):void** を行うと、ワーカースレッドに key と value を送信します。
 
 - メインスレッドでは event に null を指定してください。
 - key と value には[Structured cloneがサポートしている型の一覧](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm#Supported_types) にある任意の値を指定できます。
@@ -83,7 +83,7 @@ var thread = new Thread("", function(event, key, value) {
     - ポストバック関数は fn(event:Event, key:Any, value:Any):void の形でコールバックされます
     - [こちらの例](https://github.com/uupaa/Thread.js/wiki/Examples#postback) を参照してください。
 
-ワーカースレッドで Thread#post(event:Event, key:Any, value:Any, transfer:TransferableObjectArray = null):void を行うと、メインスレッドに key と value を送信します。
+ワーカースレッドで **Thread#post(event:Event, key:Any, value:Any, transfer:TransferableObjectArray = null):void** を行うと、メインスレッドに key と value を送信します。
 
 - Thread#post の第一引数(event) には引数で貰った event をそのまま渡してください。
     ```js
@@ -97,7 +97,7 @@ var thread = new Thread("", function(event, key, value) {
 
 ### in MainThread
 
-メインスレッドで Thread#close(timeout:Integer = 10000):void を行うとワーカースレッドを終了します。
+メインスレッドで **Thread#close(timeout:Integer = 10000):void** を行うとワーカースレッドを終了します。
 
 - Thread#close() を使用すると、ワーカースレッドの handleClose(yes, no) が呼ばれます。
     - [こちらの例](https://github.com/uupaa/Thread.js/wiki/Examples#close-thread-by-mainthread) を参照してください。
@@ -109,7 +109,7 @@ var thread = new Thread("", function(event, key, value) {
 
 ### in WorkerThread
 
-ワーカースレッドで Thread#close():void を行うとワーカースレッドを終了します。
+ワーカースレッドで **Thread#close():void** を行うとワーカースレッドを終了します。
 
 - ワーカースレッドで Thread#close() を使用すると、ワーカースレッド自身を終了させ、メインスレッドの handleClose() をコールバックします。
     - exitCode は Thread.OK になります。
@@ -118,7 +118,7 @@ var thread = new Thread("", function(event, key, value) {
 
 ## Thread.prototype.isAlive
 
-Thread#isAlive():Boolean は、メインスレッドで使用できるメソッドです。  
+**Thread#isAlive():Boolean** は、メインスレッドで使用できるメソッドです。  
 ワーカースレッドが終了していれば false を、終了していなければ true を返します。
 
 ===============
@@ -127,26 +127,26 @@ ThreadPool は メインスレッドで使用するクラスです。
 
 ## ThreadPool
 
-new ThreadPool(threads:ThreadArray = []) は、Thread のインスタンスを格納するスレッドプールを作成します。
+**new ThreadPool(threads:ThreadArray = [])** は、Thread のインスタンスを格納するスレッドプールを作成します。
 
 ## ThreadPool.prototype.add
 
-ThreadPool#add(thread):this は、スレッドプールに thread を追加します。  
+**ThreadPool#add(thread):this** は、スレッドプールに thread を追加します。  
 既に追加済みの thread は無視されます。二重登録はされません。
 
 ## ThreadPool.prototype.remove
 
-ThreadPool#remove(thread):this は、スレッドプールから thread を削除します。  
+**ThreadPool#remove(thread):this** は、スレッドプールから thread を削除します。  
 存在しない thread を指定してもエラーにはなりません。
 
 ## ThreadPool.prototype.clear
 
-ThreadPool#clear():this は、スレッドプールから全ての thread を削除します。
+**ThreadPool#clear():this** は、スレッドプールから全ての thread を削除します。
 
 
 ## ThreadPool.prototype.post
 
-ThreadPool#post(event:Event, key:Any, value:Any, transfer:TransferableObjectArray = null, fn:PostbackFunction = null):void は、ワーカースレッドにメッセージを送信します。
+**ThreadPool#post(event:Event, key:Any, value:Any, transfer:TransferableObjectArray = null, fn:PostbackFunction = null):void** は、ワーカースレッドにメッセージを送信します。
 
 このメソッドは、スレッドプール内のスレッドを順番に使い [Thread#post](#threadprototypepost) を行います。
 
@@ -160,5 +160,6 @@ var pool = new ThreadPool([
 
 pool.post(null, 123, "HELLO");
 ```
+
 
 
