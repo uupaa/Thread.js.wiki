@@ -114,14 +114,14 @@ function MainThread_post(event,    // @arg Event|null
 ワーカースレッドで Thread#post(...) を行うと、メインスレッドに key と value を送信します。
 
 ```js
-function WorkerThread_post(event,      // @arg Event
+function WorkerThread_post(event,      // @arg Event|null
                            key,        // @arg Any - keyword
                            value,      // @arg Any - value
                            transfer) { // @arg TransferableObjectArray = null - [ArrayBuffer, CanvasPorxy, MessagePort, ...]
 }
 ```
 
-- Thread#post の第一引数(event) には引数で貰った event をそのまま渡してください。
+- Thread#post の第一引数(event) には引数で貰った event をそのまま渡してください(省略も可能です)
     ```js
     var thread = new Thread("", function(event, key, value) {
             thread.post(event, key, value);
