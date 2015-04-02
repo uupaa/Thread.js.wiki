@@ -121,7 +121,7 @@ function WorkerThread_post(event,      // @arg Event|null
 }
 ```
 
-- Thread#post の第一引数(event) には引数で貰った event をそのまま渡してください(省略も可能です)
+- Thread#post の第一引数(event) には引数で貰った event をそのまま渡してください(省略も可能です)  
     ```js
     var thread = new Thread("", function(event, key, value) {
             thread.post(event, key, value);
