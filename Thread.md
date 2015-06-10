@@ -1,4 +1,4 @@
-Thread.js の API の一覧です。[Examples](./Examples) も参照してください。
+Thread.js の API の一覧です。[ユースケース](./Examples) も参照してください。
 
 - [new Thread](#new-thread) インスタンスを作成します
 - [Thread#post](#threadprototypepost) ワーカースレッドにメッセージを送信します
