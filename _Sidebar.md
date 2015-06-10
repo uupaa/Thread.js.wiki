@@ -1,5 +1,6 @@
 - [Home](./Home)
     - [Thread API](./Thread)
     - [Examples](./Examples)
+- [ExitCode](./ExitCode)
 - [Postback](./Postback)
 - [Transferable](./Transferable)
