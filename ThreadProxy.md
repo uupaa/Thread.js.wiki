@@ -1,4 +1,4 @@
-ThreadProxy の API の一覧です。  
+ThreadProxy の API の一覧です。
 
 - [new ThreadProxy](#new-threadproxy) インスタンスを作成します
 - [event.postback](#eventpostback) メッセージを[ポストバック](./Postback)します。
@@ -11,14 +11,14 @@ ThreadProxy の API の一覧です。
 new ThreadProxy(...) は、ThreadProxy のインスタンスを返します。ThreadProxy クラスは WebWorkers で使用します。メインスレッドの中では使用できません。
 
 ```js
-function ThreadProxy(postMessageHandler,    // @arg Function - post message handler. postMessageHandler(args:AnyArray, event:Event):void
+function ThreadProxy(postMessageHandler,    // @arg Function - post message handler. postMessageHandler(args:Any, event:Event):void
                      closeRequestHandler) { // @arg Function - close request handler. closeRequestHandler(yes:Function, no:Function):void
 }
 ```
 
-- postMessageHandler には postMessageHandler(args:AnyArray, event:Event):void を引数にとるコールバック関数を指定します
+- postMessageHandler には postMessageHandler(args:Any, event:Event):void を引数にとるコールバック関数を指定します
     - postMessageHandler は [Thread#post](./Thread#threadprototypepost) から呼ばれます
-    - args には、Thread#post から渡された args がそのまま格納されています
+    - args には Thread#post から渡された args がそのまま格納されています
 - closeRequestHandler には closeRequestHandler(yes:Function, no:Function):void を引数にとるコールバック関数を指定します
     - closeRequestHandler は [Thread#close](./Thread#threadprototypeclose) から呼ばれます
     - 速やかに終了処理を行い yes() を実行すると、ワーカースレッドを安全に終了することができます
@@ -39,12 +39,12 @@ var thread = new ThreadProxy(function postMessageHandler(args, event) {
 ThreadProxy#post(...) は、メインスレッドにメッセージを送信します。
 
 ```js
-function ThreadProxy_post(args,       // @arg AnyArray = null
+function ThreadProxy_post(args,       // @arg Any = null
                           transfer) { // @arg TransferableObjectArray = null - [ArrayBuffer, CanvasPorxy, MessagePort, ...]
 }
 ```
 
-- args には [Structured cloneがサポートしている型の一覧](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm#Supported_types) にある任意の値を配列で指定可能です
+- args には [Structured cloneがサポートしている型の一覧](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm#Supported_types) にある任意の値を指定できます
 - transfer の要素に ArrayBuffer を指定すると、ArrayBuffer の所有権をワーカースレッドに譲渡することで、ゼロコピーを実現できます。[Transferable](./Transferable) を参照してください
 
 
