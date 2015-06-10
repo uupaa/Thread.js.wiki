@@ -53,7 +53,7 @@ function ThreadProxy_post(args,       // @arg AnyArray = null
 
 ThreadProxy#close():void を行うとワーカースレッドを終了させる事ができます。
 
-- ワーカースレッド自身を終了させ、メインスレッドの [closeMessageHandler](./Thread#new-thread)([exitCode](./ExitCode) コールバックします
+- ワーカースレッド自身を終了させ、メインスレッドの [closeMessageHandler](./Thread#new-thread)([exitCode](./ExitCode)) コールバックします
     - exitCode は Thread.EXIT_OK になります
 
 [こちらの例](./Examples#close-thread-by-workerthread) を参照してください。
