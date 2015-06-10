@@ -3,11 +3,11 @@ Thread.js は JavaScript の [WebWorkers](http://caniuse.com/#feat=webworkers) �
 - メインスレッド(MainThread)と、メインスレッドから生成したワーカースレッド(WorkerThread)との間でメッセージのやり取りができます。
 - ワーカースレッド の生成は、[`new Thread(...)`](./Thread) で行います。
 - メインスレッド から ワーカースレッド へのメッセージの送信は、[`Thread#post(...)`](./Thread#threadprototypepost) で行います。
-    - メッセージのポストバックは [`event.postback(...)`](ThreadProxy#eventpostback)) で行います。
+    - メッセージの[ポストバック](./Postback)は [`event.postback(...)`](ThreadProxy#eventpostback)) で行います。
 - ワーカースレッド から メインスレッド へのメッセージの送信は、[`ThreadProxy#post(...)`](./ThreadProxy#threadproxyprototypepost) で行います。
     - ポストバック機能はありません。
 - ワーカースレッドのライフサイクル(生成,終了,異常終了)をサポートします
-    - ワーカースレッドの強制終了や終了理由(exitCode)を取得できます
+    - ワーカースレッドの強制終了や終了理由([exitCode](./ExitCode))を取得できます
     - ワーカースレッドに安全に終了する機会を与えます。ワーカースレッドは終了を拒否することも可能です
 - スレッドプールをサポートします
     - スレッドプールにワーカースレッドを登録し、輪番でジョブを割り当てる事ができます
