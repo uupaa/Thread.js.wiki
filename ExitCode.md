@@ -1,4 +1,4 @@
-Exit code はワーカースレッドの終了コードです。
+[Thread](./Thread#new-thread) の closeMessageHandler(exitCode) でワーカースレッドの終了コードを取得できます。
 
 | exitCode            | value |         |
 |---------------------|-------|---------|
