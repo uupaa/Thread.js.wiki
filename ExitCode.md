@@ -3,6 +3,7 @@
 ```js
 function postMessageHandler(args, event) {
 }
+
 function closeMessageHandler(exitCode) {
 }
 
