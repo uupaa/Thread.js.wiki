@@ -1,5 +1,4 @@
 ThreadProxy の API の一覧です。  
-使い方については [Examples](./Examples) も参照してください。
 
 - [new ThreadProxy](#new-threadproxy) インスタンスを作成します
 - [event.postback](#eventpostback) メッセージを[ポストバック](./Postback)します。
