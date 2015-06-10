@@ -20,17 +20,8 @@ function Thread(script,                // @arg URLString - Workers script
 - postMessageHandler には postMessageHandler(args:AnyArray, event:Event):void を引数にとるコールバック関数を指定します
     - postMessageHandler は [ThreadProxy#post](#threadproxyprototypepost) から呼ばれます
     - args には、ThreadProxy#post から渡された args がそのまま格納されています
-- closeMessageHandler には closeMessageHandler(exitCode:Integer):void を引数にとるコールバック関数を指定します
+- closeMessageHandler には closeMessageHandler([exitCode](#exitcode):Integer):void を引数にとるコールバック関数を指定します
     - closeMessageHandler はワーカースレッドが終了したタイミングで呼ばれます
-    - exitCode にはワーカースレッドの終了コードが格納されています
-
-| exitCode            | value |         |
-|---------------------|-------|---------|
-| Thread.EXIT_OK      | 0     | ワーカースレッドは正常終了しました |
-| Thread.EXIT_ERROR   | 1     | 例外が発生したためワーカースレッドを強制終了しました |
-| Thread.EXIT_FORCE   | 2     | ユーザの指示でワーカースレッドを強制終了しました。<br />Thread#close(-1) による強制終了で、この終了コードで発生します |
-| Thread.EXIT_TIMEOUT | 3     | タイムアウトしたためワーカースレッドを強制終了しました。<br />Thread#close(timeout) で、この終了コードが発生します |
-
 
 ```js
 var thread = new Thread("worker.js", function postMessageHandler(args, event) {
@@ -43,6 +34,7 @@ var thread = new Thread("worker.js", function postMessageHandler(args, event) {
 
 thread.post(["HELLO", "WORKER"]);
 ```
+
 
 ## Thread.prototype.post
 
@@ -105,15 +97,24 @@ Thread#close(timeout:Integer = 10000):void を行うとワーカースレッド�
 
 - Thread#close() を使用すると、ThreadProxy の [closeRequestHandler](./ThreadProxy#closeRequestHandler)(yes, no) が呼ばれます
 - timeout にはワーカースレッドが終了するまでの待機時間をms単位で指定できます。1000を指定すると1秒間待機します
-    - 待機時間を過ぎても応答がない場合はワーカースレッドを強制終了し、exitCode を Thread.EXIT_TIMEOUT に設定します
-    - timeout に -1 を指定すると即座にワーカースレッドを強制終了し、exitCode を Thread.EXIT_FORCE に設定します
+    - 待機時間を過ぎても応答がない場合はワーカースレッドを強制終了し、[exitCode](#exitcode) を Thread.EXIT_TIMEOUT に設定します
+    - timeout に -1 を指定すると即座にワーカースレッドを強制終了し、[exitCode](#exitcode) を Thread.EXIT_FORCE に設定します
         - -1 を指定した場合は、closeRequestHandler を呼ばずに直接終了させます
 
 [強制終了する例](./Examples#close-thread-by-mainthread) や [タイムアウトさせる例](./Examples#close-thread-by-timeout) を参照してください。
-
 
 ## Thread.prototype.active
 
 **Thread#active:Boolean** はワーカースレッドが終了していれば false を、終了していなければ true を返します。
 
 
+## exit code
+
+exit code はワーカースレッドの終了コードです。
+
+| exitCode            | value |         |
+|---------------------|-------|---------|
+| Thread.EXIT_OK      | 0     | ワーカースレッドは正常終了しました |
+| Thread.EXIT_ERROR   | 1     | 例外が発生したためワーカースレッドを強制終了しました |
+| Thread.EXIT_FORCE   | 2     | ユーザの指示でワーカースレッドを強制終了しました。<br />Thread#close(-1) による強制終了で、この終了コードで発生します |
+| Thread.EXIT_TIMEOUT | 3     | タイムアウトしたためワーカースレッドを強制終了しました。<br />Thread#close(timeout) で、この終了コードが発生します |
