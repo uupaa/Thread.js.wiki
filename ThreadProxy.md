@@ -20,11 +20,11 @@ function ThreadProxy(postMessageHandler,    // @arg Function - post message hand
     - postMessageHandler は [Thread#post](./Thread#threadprototypepost) から呼ばれます
     - args には、Thread#post から渡された args がそのまま格納されています
 - closeRequestHandler には closeRequestHandler(yes:Function, no:Function):void を引数にとるコールバック関数を指定します
-    - closeRequestHandler は Thread#close から呼ばれます
+    - closeRequestHandler は [Thread#close](./Thread#threadprototypeclose) から呼ばれます
     - 速やかに終了処理を行い yes() を実行すると、ワーカースレッドを安全に終了することができます
     - 即座に終了できない場合は no() を実行すると、終了要求を拒否できます。
-        - 非同期処理を実行中などで終了できない場合は no() を実行し、安全に終了可能になったタイミングで ThreadProxy#close() を実行し、自分自身を終了させてください
-    - [Thread#close](./Thread#threadprototypeclose) で指定された timeout 時間を過ぎても yes() または no() を実行しない場合は、ワーカースレッドが強制終了させられる場合があります
+    - 非同期処理を実行中などで終了できない場合は no() を実行し、安全に終了可能になったタイミングで [ThreadProxy#close](#threadproxyprototypeclose) を実行し、自分自身を終了させてください
+    - [Thread#close](./Thread#threadprototypeclose) で指定された timeout 時間を過ぎても yes() または no() を実行しない場合は、ワーカースレッドが強制終了します
 
 ```js
 var thread = new ThreadProxy(function postMessageHandler(args, event) {
