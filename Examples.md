@@ -1,14 +1,6 @@
-Thread.js の使い方について、例を交えながら説明していきます。
+このエントリでは Thread.js のユースケースについて、例を交えながら説明していきます。
 
-# Index
-
-- [Basic](#simple)
-- [Postback](#postback)
-- [Transferable](#transferable)
-- [Thread Close](#thread-close)
-- [MessagePack](#messagepack)
-
-## Basic
+## 基本的な使い方
 
 メインスレッドからワーカースレッドにメッセージ "HELLO" を渡し、ワーカースレッドで "HELLO WORLD" に加工したものを送り返すシンプルな例です。
 
@@ -49,7 +41,8 @@ var proxy = new ThreadProxy(function(args, event) {
 
 
 
-### MainThread to WorkerThread
+## メインスレッドとワーカースレッド
+
 この例では、メインスレッド上の TypedArray( Uint8Array ) の配列をワーカースレッドに譲渡しています。
 
 Transferable Object の機能を使うために、[Thread#post](./Thread#threadprototypepost) の第2引数に `[ArrayBuffer]` を指定しています。
