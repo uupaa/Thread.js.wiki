@@ -1,5 +1,4 @@
-Thread.js の ThreadPool API の一覧です。  
-使い方については [Examples](./Examples) も参照してください。
+Thread.js の ThreadPool API の一覧です。
 
 - [new ThreadPool](#threadpool) スレッドプールを作成します
 - [ThreadPool#post](#threadpoolprototypepost) プールされている Thread を順番に使用しワーカースレッドにメッセージを送信します
@@ -24,7 +23,7 @@ pool.post(["HELLO"]);
 
 ## ThreadPool.prototype.post
 
-ThreadPool#post(args:AnyArray, postback:Function = null, transfer:TransferableObjectArray = null):void は、ワーカースレッドにメッセージを送信します。  
+ThreadPool#post(args:Any, postback:Function = null, transfer:TransferableObjectArray = null):void は、ワーカースレッドにメッセージを送信します。  
 
 このメソッドは、スレッドプール内のスレッドを順番に使い [Thread#post](./Thread#threadprototypepost) を行います。
 引数についても [Thread#post](./Thread#threadprototypepost) と同様です。
@@ -43,4 +42,5 @@ ThreadPool#remove(thread:Thread):this は、スレッドプールから thread �
 ## ThreadPool.prototype.clear
 
 ThreadPool#clear():void は、スレッドプールから全ての thread を削除します。
+
 
