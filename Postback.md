@@ -1,6 +1,6 @@
-[Thread#post](./Thread#threadprototypepost) の第三引数(postbackMessageHandler) を指定し、ワーカースレッド側で、event.postback を使いメッセージをメインスレッドに送り返す機能をポストバックと呼びます。
+[Thread#post](./Thread#threadprototypepost) の第三引数(postbackMessageHandler) を指定し、ワーカースレッド側で、event.postback を使うとメッセージをメインスレッドに送り返す事ができます。この機能をポストバックと呼びます。
 
-ポストバックを使うと、ワーカースレッドでメッセージを処理した結果をメインスレッドに送り返す事ができます。
+ワーカースレッドでメッセージを処理し、その結果をメインスレッドで簡単に受け取る事ができます。
 
 
 -------------
@@ -22,6 +22,9 @@ function postbackMessageHandler(args, event) {
 ```js
 /// worker.js
 var proxy = new ThreadProxy(function(args, event) {
-        event.postback( [ args[0], args[1] * 2 ] ); // value の値を2倍にして返します
+        var source = args[0];
+        var result = args[1];
+
+        event.postback( [ source, result * 2 ] ); // value の値を2倍にして返します
     });
 ```
