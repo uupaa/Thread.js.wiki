@@ -67,23 +67,7 @@ var thread = new Thread("", function(event, key, value) {
     });
 ```
 
-## Transferable
 
-[Thread#post](./threadprototypepost)(, key, value ) の key と value の値は、実は毎回コピーが行われています。  
-この仕組は [Structured clone](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm) と呼ばれています。
-
-この Structured clone によるクローニングは少量のデータにおいては十分に高速ですが、送信するデータが増えると物量に比例して遅くなってしまいます。
-
-- 画像処理やデコードの結果など、大量のメモリを扱う場合はどうしたら良いの?
-- 大量のデータを扱ってもパフォーマンスは大丈夫なの?
-
-といった心配をしてしまう方もいる事でしょう。
-
-幸いにも Thread.js では [Transferable Object](https://developer.mozilla.org/ja/docs/Web/Guide/Performance/Using_web_workers) を使用できます。  
-この仕組を使うとメモリをコピーせず、所有権だけを他のスレッドに譲渡することができます。  
-(C/C++をご存知の方はメモリのアドレスを渡す…と考えるとイメージを掴みやすいでしょうか)
-
-Transferable Object を使うと、不要なメモリコピーを抑止する事ができます。
 
 ### MainThread to WorkerThread
 この例では、メインスレッド上の TypedArray( Uint8Array ) の配列をワーカースレッドに譲渡しています。
