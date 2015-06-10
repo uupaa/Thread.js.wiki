@@ -1,4 +1,14 @@
-[Thread](./Thread#new-thread) の closeMessageHandler(exitCode) でワーカースレッドの終了コードを取得できます。
+[Thread](./Thread#new-thread) の closeMessageHandler の第一引数 exitCode から、ワーカースレッドの終了コードを取得できます。
+
+```js
+function postMessageHandler(args, event) {
+}
+function closeMessageHandler(exitCode) {
+}
+
+var thread = new Thread("worker.js", postMessageHandler, closeMessageHandler);
+```
+
 
 | exitCode            | value |         |
 |---------------------|-------|---------|
