@@ -25,9 +25,9 @@ pool.post(["HELLO"]);
 ## ThreadPool.prototype.post
 
 ThreadPool#post(args:AnyArray, postback:Function = null, transfer:TransferableObjectArray = null):void は、ワーカースレッドにメッセージを送信します。  
-引数は詳細は [Thread](./Thread#threadprototypepost) を参照してください。
 
-このメソッドは、スレッドプール内のスレッドを順番に使い [Thread#post](#threadprototypepost) を行います。
+このメソッドは、スレッドプール内のスレッドを順番に使い [Thread#post](./Thread#threadprototypepost) を行います。
+引数についても [Thread#post](./Thread#threadprototypepost) と同様です。
 
 
 ## ThreadPool.prototype.add
