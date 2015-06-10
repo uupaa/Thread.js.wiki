@@ -103,5 +103,14 @@ Thread#close(timeout:Integer = 10000):void を行うとワーカースレッド�
 
 **Thread#active:Boolean** はワーカースレッドが終了していれば false を、終了していなければ true を返します。
 
+```js
+var thread = new Thread("worker.js");
+
+thread.close();
+
+setTimeout(function() {
+    console.log( thread.active );
+}, 1000);
+```
 
 
