@@ -2,7 +2,7 @@ Thread.js の ThreadPool API の一覧です。
 使い方については [Examples](./Examples) も参照してください。
 
 - [new ThreadPool](#threadpool) スレッドプールを作成します
-- [ThreadPool#post](#threadpoolprototyperepost) プールされている何れかの Thread を使いワーカースレッドにメッセージを送信します
+- [ThreadPool#post](#threadpoolprototypepost) プールされている Thread を順番に使用しワーカースレッドにメッセージを送信します
 - [ThreadPool#add](#threadpoolprototypeadd) スレッドプールに Thread のインスタンスを追加します
 - [ThreadPool#remove](#threadpoolprototyperemove) スレッドプールから Thread のインスタンスを削除します
 - [ThreadPool#clear](#threadpoolporottypeclear) スレッドプールをクリアします
