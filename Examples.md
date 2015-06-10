@@ -21,7 +21,7 @@ thread.post(["HELLO"], null, function(args) { // ワーカースレッドに "HE
 </script>
 ```
 
-[Thread#post](./Thread#threadprototypepost) の args の要素には 数値、文字列 や Object, Array といった基本的な型の他に、
+[Thread#post](./Thread#threadprototypepost) の args には 数値、文字列 や Object, Array といった基本的な型の他に、
 [このエントリに書かれている](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm#Supported_types) 型を使用できます。
 
 こちらは、ワーカースレッドのコードです。  
@@ -110,7 +110,7 @@ Thread.js では、ワーカースレッドをメインスレッド側から終�
 
 ### Close Thread by MainThread
 
-以下は、ワーカースレッドをメインスレッド側からクローズする例です。  
+以下は、ワーカースレッドをメインスレッド側からクローズする例です。
 
 new Thread(, postMessageHandler, closeMessageHandler) のように、インスタンス作成時に closeMessageHandler を用意することで、
 メインスレッド側ではワーカースレッドの終了状態([exitCode](./ExitCode))を取得し、
@@ -257,4 +257,5 @@ var proxy = new ThreadProxy(function(args, event) {
         yes();
     });
 ```
+
 
