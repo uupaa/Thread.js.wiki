@@ -11,12 +11,12 @@ new Thread(...) は Thread インスタンスを生成します。Thread クラ�
 
 ```js
 function Thread(script,                // @arg URLString - Workers script
-                postMessageHandler,    // @arg Function = null - post message handler. postMessageHandler(args:AnyArray, event:Event):void
+                postMessageHandler,    // @arg Function = null - post message handler. postMessageHandler(args:Any, event:Event):void
                 closeMessageHandler) { // @arg Function = null - close message handler. closeMessageHandler(exitCode:Integer):void
 }
 ```
 
-- postMessageHandler には postMessageHandler(args:AnyArray, event:Event):void を引数にとるコールバック関数を指定します
+- postMessageHandler には postMessageHandler(args:Any, event:Event):void を引数にとるコールバック関数を指定します
     - postMessageHandler は [ThreadProxy#post](./ThreadProxy#threadproxyprototypepost) から呼ばれます
     - args には、ThreadProxy#post から渡された args がそのまま格納されています
 - closeMessageHandler には closeMessageHandler([exitCode](./ExitCode):Integer):void を引数にとるコールバック関数を指定します
@@ -40,16 +40,16 @@ thread.post(["HELLO", "WORKER"]);
 Thread#post(...) は、ワーカースレッドにメッセージを送信します。
 
 ```js
-function Thread_post(args,                     // @arg AnyArray = null - arguments
+function Thread_post(args,                     // @arg Any = null - arguments
                      transfer,                 // @arg TransferableObjectArray = null - [ArrayBuffer, CanvasPorxy, MessagePort, ...]
-                     postbackMessageHandler) { // @arg Function = null - postback message handler. postbackMessageHandler(args:AnyArray, event:Event):void
+                     postbackMessageHandler) { // @arg Function = null - postback message handler. postbackMessageHandler(args:Any, event:Event):void
 }
 ```
 
-- args には [Structured cloneがサポートしている型の一覧](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm#Supported_types) にある任意の値を配列で指定可能です
+- args には [Structured cloneがサポートしている型の一覧](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm#Supported_types) にある任意の値を指定できます
 - transfer の要素に ArrayBuffer を指定すると、ArrayBuffer の所有権をワーカースレッドに譲渡することで、ゼロコピーを実現できます。[Transferable](https://github.com/uupaa/Thread.js/wiki/Transferable) を参照してください
-- postbackMessageHandler には postbackMessageHandler(args:AnyArray, event:Event):void を引数にとるコールバック関数を指定できます
-    - [ポストバック](./Postback)があった場合に postbackMessageHandler(args:AnyArray, event:Event):void の形でコールバックされます
+- postbackMessageHandler には postbackMessageHandler(args:Any, event:Event):void を引数にとるコールバック関数を指定できます
+    - [ポストバック](./Postback)があった場合に postbackMessageHandler(args:Any, event:Event):void の形でコールバックされます
 
 
 ```js
@@ -111,5 +111,4 @@ setTimeout(function() {
     console.log( thread.active );
 }, 1000);
 ```
-
 
