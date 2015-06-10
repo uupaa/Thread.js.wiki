@@ -42,31 +42,6 @@ var thread = new Thread("", function(event, key, value) {
 ```
 
 
-## Postback
-
-こちらはもうちょっと複雑な例です。  
-この例では、結果を個別に受け取る仕組み(ポストバック)を利用し、value の値を 2倍にしています。
-
-```js
-var thread = new Thread("PostbackThread.js");
-
-thread.post(null, 1, 1, null, postbackHandler);
-thread.post(null, 2, 2, null, postbackHandler);
-
-function postbackHandler(event, key, value) {
-    console.log({ source: key, result: value }); // { source: 1, result: 2 }
-                                                 // { source: 2, result: 4 }
-}
-```
-
-```js
-// PostbackThread.js
-
-var thread = new Thread("", function(event, key, value) {
-        thread.post(event, key, value * 2); // value の値を2倍にして返します
-    });
-```
-
 
 
 ### MainThread to WorkerThread
