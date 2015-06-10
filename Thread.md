@@ -8,7 +8,7 @@ Thread.js の API の一覧です。[Examples](./Examples) も参照してくだ
 
 ## new Thread
 
-new Thread(...) で Thread インスタンスを生成します。Thread クラスは メインスレッドで使用します。WebWorkers の中では使用できません。
+new Thread(...) は Thread インスタンスを生成します。Thread クラスはメインスレッドで使用します。WebWorkers の中では使用できません。
 
 ```js
 function Thread(script,                // @arg URLString - Workers script
@@ -18,7 +18,7 @@ function Thread(script,                // @arg URLString - Workers script
 ```
 
 - postMessageHandler には postMessageHandler(args:AnyArray, event:Event):void を引数にとるコールバック関数を指定します
-    - postMessageHandler は [ThreadProxy#post](#threadproxyprototypepost) から呼ばれます
+    - postMessageHandler は [ThreadProxy#post](./ThreadProxy#threadproxyprototypepost) から呼ばれます
     - args には、ThreadProxy#post から渡された args がそのまま格納されています
 - closeMessageHandler には closeMessageHandler([exitCode](#exitcode):Integer):void を引数にとるコールバック関数を指定します
     - closeMessageHandler はワーカースレッドが終了したタイミングで呼ばれます
@@ -27,7 +27,7 @@ function Thread(script,                // @arg URLString - Workers script
 var thread = new Thread("worker.js", function postMessageHandler(args, event) {
         console.log(args);
     }, function closeMessageHandler(exitCode) {
-        if (exitCode !== 0) {
+        if (exitCode !== Thread.EXIT_OK) {
             alert("error: " + exitCode);
         }
     });
@@ -38,13 +38,19 @@ thread.post(["HELLO", "WORKER"]);
 
 ## Thread.prototype.post
 
-Thread#post(args:AnyArray = null, transfer:TransferableObjectArray = null, postbackMessageHandler:Function = null):void は、ワーカースレッドにメッセージを送信します。
+Thread#post(...) は、ワーカースレッドにメッセージを送信します。
+
+```js
+function Thread_post(args,                     // @arg AnyArray = null - arguments
+                     transfer,                 // @arg TransferableObjectArray = null - [ArrayBuffer, CanvasPorxy, MessagePort, ...]
+                     postbackMessageHandler) { // @arg Function = null - postback message handler. postbackMessageHandler(args:AnyArray, event:Event):void
+}
+```
 
 - args には [Structured cloneがサポートしている型の一覧](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm#Supported_types) にある任意の値を配列で指定可能です
-- transfer に ArrayBuffer の配列を指定すると、メモリを譲渡する事ができます。この機能によりメモリコピーを抑止できます
-    - [こちらの例](https://github.com/uupaa/Thread.js/wiki/Examples#transferable) を参照してください
+- transfer の要素に ArrayBuffer を指定すると、ArrayBuffer の所有権をワーカースレッドに譲渡することで、ゼロコピーを実現できます。[こちらの例](https://github.com/uupaa/Thread.js/wiki/Examples#transferable) を参照してください
 - postbackMessageHandler には postbackMessageHandler(args:AnyArray, event:Event):void を引数にとるコールバック関数を指定できます
-    - [ポストバック](#postback)があった場合は、 postbackMessageHandler(args:AnyArray, event:Event):void の形でコールバックされます
+    - [ポストバック](#postback)があった場合に postbackMessageHandler(args:AnyArray, event:Event):void の形でコールバックされます
 
 
 ```js
@@ -81,16 +87,6 @@ var proxy = new ThreadProxy(function postMessageHandler(args, event) {
     });
 ```
 
-
-### postback
-
-Thread#post の第三引数(postbackMessageHandler) を指定し、ワーカースレッド側で、event.postback を使いメッセージをメインスレッドに送り返す機能をポストバックと呼びます。
-
-ポストバックを使うと、ワーカースレッドでメッセージを処理した結果をメインスレッドに送り返す事ができます。
-
-[こちらの例](https://github.com/uupaa/Thread.js/wiki/Examples#postback) も参照してください。
-
-
 ## Thread.prototype.close
 
 Thread#close(timeout:Integer = 10000):void を行うとワーカースレッドを終了させる事ができます。
@@ -107,8 +103,16 @@ Thread#close(timeout:Integer = 10000):void を行うとワーカースレッド�
 
 **Thread#active:Boolean** はワーカースレッドが終了していれば false を、終了していなければ true を返します。
 
+## Postback
 
-## exit code
+Thread#post の第三引数(postbackMessageHandler) を指定し、ワーカースレッド側で、event.postback を使いメッセージをメインスレッドに送り返す機能をポストバックと呼びます。
+
+ポストバックを使うと、ワーカースレッドでメッセージを処理した結果をメインスレッドに送り返す事ができます。
+
+[こちらの例](https://github.com/uupaa/Thread.js/wiki/Examples#postback) も参照してください。
+
+
+## Exit code
 
 exit code はワーカースレッドの終了コードです。
 
