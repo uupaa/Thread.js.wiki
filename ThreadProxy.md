@@ -17,7 +17,7 @@ function ThreadProxy(postMessageHandler,    // @arg Function - post message hand
 ```
 
 - postMessageHandler には postMessageHandler(args:AnyArray, event:Event):void を引数にとるコールバック関数を指定します
-    - postMessageHandler は Thread#post から呼ばれます
+    - postMessageHandler は [Thread#post](./Thread#threadprototypepost) から呼ばれます
     - args には、Thread#post から渡された args がそのまま格納されています
 - closeRequestHandler には closeRequestHandler(yes:Function, no:Function):void を引数にとるコールバック関数を指定します
     - closeRequestHandler は Thread#close から呼ばれます
