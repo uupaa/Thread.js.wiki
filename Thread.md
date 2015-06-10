@@ -20,7 +20,7 @@ function Thread(script,                // @arg URLString - Workers script
 - postMessageHandler には postMessageHandler(args:AnyArray, event:Event):void を引数にとるコールバック関数を指定します
     - postMessageHandler は [ThreadProxy#post](./ThreadProxy#threadproxyprototypepost) から呼ばれます
     - args には、ThreadProxy#post から渡された args がそのまま格納されています
-- closeMessageHandler には closeMessageHandler([exitCode](#exit-code):Integer):void を引数にとるコールバック関数を指定します
+- closeMessageHandler には closeMessageHandler([exitCode](./ExitCode):Integer):void を引数にとるコールバック関数を指定します
     - closeMessageHandler はワーカースレッドが終了したタイミングで呼ばれます
 
 ```js
@@ -93,8 +93,8 @@ Thread#close(timeout:Integer = 10000):void を行うとワーカースレッド�
 
 - Thread#close() を使用すると、ThreadProxy の [closeRequestHandler](./ThreadProxy#closeRequestHandler)(yes, no) が呼ばれます
 - timeout にはワーカースレッドが終了するまでの待機時間をms単位で指定できます。1000を指定すると1秒間待機します
-    - 待機時間を過ぎても応答がない場合はワーカースレッドを強制終了し、[exitCode](#exit-code) を Thread.EXIT_TIMEOUT に設定します
-    - timeout に -1 を指定すると即座にワーカースレッドを強制終了し、[exitCode](#exit-code) を Thread.EXIT_FORCE に設定します
+    - 待機時間を過ぎても応答がない場合はワーカースレッドを強制終了し、[exitCode](./ExitCode) を Thread.EXIT_TIMEOUT に設定します
+    - timeout に -1 を指定すると即座にワーカースレッドを強制終了し、[exitCode](./ExitCode) を Thread.EXIT_FORCE に設定します
         - -1 を指定した場合は、closeRequestHandler を呼ばずに直接終了させます
 
 [強制終了する例](./Examples#close-thread-by-mainthread) や [タイムアウトさせる例](./Examples#close-thread-by-timeout) を参照してください。
