@@ -1,10 +1,9 @@
 Thread.js の API の一覧です。[Examples](./Examples) も参照してください。
 
-- Thread.js
-    - [new Thread](#new-thread) インスタンスを作成します
-    - [Thread#post](#threadprototypepost) ワーカースレッドにメッセージを送信します
-    - [Thread#close](#threadprototypeclose) ワーカースレッドを終了します
-    - [Thread#active](#threadprototypeactive) ワーカースレッドがアクティブならtrueになります
+- [new Thread](#new-thread) インスタンスを作成します
+- [Thread#post](#threadprototypepost) ワーカースレッドにメッセージを送信します
+- [Thread#close](#threadprototypeclose) ワーカースレッドを終了します
+- [Thread#active](#threadprototypeactive) ワーカースレッドがアクティブならtrueになります
 
 ## new Thread
 
