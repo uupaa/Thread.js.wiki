@@ -16,28 +16,33 @@ Thread.js の使い方について、例を交えながら説明していきま�
 ワーカースレッドにメッセージを送り、結果を表示します。
 
 ```js
-var thread = new Thread("SimpleThread.js", function(event, key, value) {
-        console.log(value); // -> "HELLO WORLD";
-    });
+<script src="./lib/WebModule.js"></script>
+<script src="./lib/Thread.js"></script>
+<script>
 
-var key = 0;
-var value = "HELLO";
+var thread = new Thread("worker.js");
 
-thread.post(null, key, value); // ワーカースレッドに "HELLO" を送る
+thread.post(["HELLO"], null, function(args) { // ワーカースレッドに "HELLO" を送る
+    console.log(args[0]); // -> "HELLO WORLD";
+});
+
+</script>
 ```
 
-[Thread#post](./threadprototypepost) の key と value には 数値、文字列 や Object, Array などの基本的な型の他に、
+[Thread#post](./Thread#threadprototypepost) の args の要素には 数値、文字列 や Object, Array といった基本的な型の他に、
 [このエントリに書かれている](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm#Supported_types) 型を使用できます。
 
-一方こちらは、ワーカースレッドのコードです。  
+こちらは、ワーカースレッドのコードです。  
 メッセージを受けて加工し、メインスレッドに送り返します。
 
 ```js
-// SimpleThread.js
+/// worker.js
+importScripts(./lib/WebModule.js");
+importScripts(./lib/ThreadProxy.js");
 
-var thread = new Thread("", function(event, key, value) {
-        // "HELLO" を受け取り "HELLO WORLD" に加工して送り返します
-        thread.post(event, key, value + " WORLD");
+var proxy = new ThreadProxy(function(args, event) {
+        // "HELLO" を受け取り "HELLO WORLD" に加工してポストバックします
+        event.postback(args[0] + " WORLD");
     });
 ```
 
@@ -47,29 +52,27 @@ var thread = new Thread("", function(event, key, value) {
 ### MainThread to WorkerThread
 この例では、メインスレッド上の TypedArray( Uint8Array ) の配列をワーカースレッドに譲渡しています。
 
-Transferable Object の機能を使うために、[Thread#post](./threadprototypepost) の第四引数に `[ArrayBuffer]` を指定しています。
+Transferable Object の機能を使うために、[Thread#post](./Thread#threadprototypepost) の第2引数に `[ArrayBuffer]` を指定しています。
 
 ```js
-var thread = new Thread("TransferableThread1.js", function(event, key, value) {
-    });
+var thread = new Thread("worker.js");
 
 var u8 = new Uint8Array(1024);
 
-thread.post(null, 1, u8.buffer, [u8.buffer]);
+thread.post([u8.buffer], [u8.buffer]);
 ```
 
 ```js
-// TransferableThread1.js
-
-var thread = new Thread("", function(event, key, value) {
-        var u8 = new Uint8Array(value);
-         ;
+/// worker.js
+var proxy = new ThreadProxy(function(args, event) {
+        var u8 = new Uint8Array(args[0]); // ArrayBuffer が渡ってくるので Uint8Array に戻します
+        //
     });
 ```
 
 ### WorkerThread to MainThread
 
-以下は、上記と反対に、ワーカースレッドのメモリをメインスレッドに譲渡する例です。
+以下の例は、上記の MainThread to WorkerThread とは反対に、ワーカースレッドのメモリをメインスレッドに譲渡する例です。
 
 
 ワーカースレッドにURL( http://example.com/a.png )を渡し、
@@ -77,24 +80,24 @@ var thread = new Thread("", function(event, key, value) {
 デコードした結果をメインスレッドに返しています。
 
 ```js
-var thread = new Thread("TransferableThread2.js", function(event, key, value) {
-        var u8 = new Uint8Array(value);
-            :
+var thread = new Thread("worker.js", function(args) {
     });
 
-thread.post(null, 1, "http://example.com/a.png");
+thread.post(["http://example.com/a.png"], null, function(args) {
+    var u8 = new Uint8Array(args[0]); // ArrayBuffer が渡ってくるので Uint8Array に戻します
+    //
+});
 ```
 
 ```js
-// TransferableThread2.js
-
-var thread = new Thread("", function(event, key, value) {
-        var url = value;
+/// worker.js
+var proxy = new ThreadProxy(function(args, event) {
+        var url = args[0];
 
         var xhr = new XMLHttpRequest();
         xhr.responseType = "arraybuffer";
         xhr.onload = function() {
-            callback(xhr.response, url);
+            loaded(xhr.response, url);
         };
         xhr.open("GET", url);
         xhr.send();
@@ -102,7 +105,7 @@ var thread = new Thread("", function(event, key, value) {
         function loaded(arrayBuffer, url) {
             var png = PNG.decode(arrayBuffer);
 
-            thread.post(event, key, png.buffer, [png.buffer]);
+            event.postback([png.buffer], [png.buffer]);
         }
     });
 ```
@@ -116,36 +119,37 @@ Thread.js では、ワーカースレッドをメインスレッド側から終�
 
 以下は、ワーカースレッドをメインスレッド側からクローズする例です。  
 
-new Thread(src, handlePost, handleClose) のように、インスタンス作成時に handleClose を用意することで、
-メインスレッド側ではワーカースレッドの終了状態(exitCode)を取得し、
+new Thread(, postMessageHandler, closeMessageHandler) のように、インスタンス作成時に closeMessageHandler を用意することで、
+メインスレッド側ではワーカースレッドの終了状態([exitCode](./ExitCode))を取得し、
 ワーカースレッド側ではメインスレッドからの終了要求へ応答(YES, NO)を返すことが可能になります。
 
 ```js
-var thread = new Thread("CloseThread1.js", function(event, key, value) {
-    }, function(exitCode) {
+var thread = new Thread("worker.js", function(args) {
+        //
+    }, function closeMessageHandler(exitCode) {
         switch (exitCode) {
-        case Thread.OK:      // 正常終了しました
-        case Thread.ERROR:   // ワーカースレッドでエラーが発生したため終了しました
-        case Thread.FORCE:   // ワーカースレッドを強制終了しました
-        case Thread.TIMEOUT: // ワーカースレッドの終了処理が応答を返さなかったため強制終了しました
+        case Thread.EXIT_OK:      // 正常終了しました
+        case Thread.EXIT_ERROR:   // ワーカースレッドでエラーが発生したため終了しました
+        case Thread.EXIT_FORCE:   // ワーカースレッドを強制終了しました
+        case Thread.EXIT_TIMEOUT: // ワーカースレッドの終了処理が応答を返さなかったため強制終了しました
         }
     });
 
 thread.close();
 ```
 
-こちらはワーカースレッド側のコードです。handleClose の中で、メインスレッドからの要求に yes() or no() で応答できます。
+こちらはワーカースレッド側のコードです。closeRequestHandler の中で、メインスレッドからの要求に yes() or no() で応答できます。
 
 ```js
-// CloseThread1.js
-
-var thread = new Thread("", function(event, key, value) {
-    }, function(yes, no) {
-        // 必要な終了処理を行い、安全に終了できる場合は yes を実行します。
-        yes();
-
-        // 終了要求を拒否する場合は no を実行します。
-        // no();
+/// worker.js
+var thread = new Thread("", function postMessageHandler(args, event) {
+        //
+    }, function closeRequestHandler(yes, no) {
+        if (1) {
+            yes(); // 必要な終了処理を行い、安全に終了できる場合は yes を実行します。
+        } else {
+            no(); // 終了要求を拒否する場合は no を実行します。
+        }
     });
 ```
 
@@ -154,42 +158,42 @@ var thread = new Thread("", function(event, key, value) {
 以下は、ワーカースレッドが自分自身を終了させる例です。
 
 ```js
-var thread = new Thread("CloseThread2.js", null, function(exitCode) {
+var thread = new Thread("worker.js", null, function(exitCode) {
         switch (exitCode) {
-        case EXIT_OK:      // 正常終了しました
-        case EXIT_ERROR:   // ワーカースレッドでエラーが発生したため終了しました
-        case EXIT_FORCE:   // ワーカースレッドを強制終了しました
-        case EXIT_TIMEOUT: // ワーカースレッドの終了処理が応答を返さなかったため強制終了しました
+        case Thread.EXIT_OK:      // 正常終了しました
+        case Thread.EXIT_ERROR:   // ワーカースレッドでエラーが発生したため終了しました
+        case Thread.EXIT_FORCE:   // ワーカースレッドを強制終了しました
+        case Thread.EXIT_TIMEOUT: // ワーカースレッドの終了処理が応答を返さなかったため強制終了しました
         }
     });
 
 thread.post();
 ```
 
-ワーカースレッドで [Thread#close](./threadprototypeclose) を呼ぶことで自分自身を終了させます。
+ワーカースレッドで [ThreadProxy#close](./ThreadProxy#threadproxyprototypeclose) を呼ぶことで自分自身を終了させます。
 
 ```js
-// CloseThread2.js
+/// worker.js
 
-var thread = new Thread("", function() {
-        thread.close();
+var proxy = new ThreadProxy(function(args, event) {
+        proxy.close();
     });
 ```
 
 ### Close Thread by Timeout
 
 メインスレッドからの終了要求に対し、ワーカースレッドが適切に応答を返せない状況もあるかもしれません。  
-そのような状況に備えるために、[Thread#close](./threadprototypeclose) にはタイムアウト時間を設定できます。
+そのような状況に備えるために、[Thread#close](./Thread#threadprototypeclose) にはタイムアウト時間を設定できます。
 
 
 ```js
-var thread = new Thread("CloseThread3.js", function(event, key, value) {
-    }, function(exitCode) {
+var thread = new Thread("worker.js", function postMessageHandler(args, event) {
+    }, function closeMessageHandler(exitCode) {
         switch (exitCode) {
-        case EXIT_OK:      // 正常終了しました
-        case EXIT_ERROR:   // ワーカースレッドでエラーが発生したため終了しました
-        case EXIT_FORCE:   // ワーカースレッドを強制終了しました
-        case EXIT_TIMEOUT: // ワーカースレッドの終了処理が応答を返さなかったため強制終了しました
+        case Thread.EXIT_OK:      // 正常終了しました
+        case Thread.EXIT_ERROR:   // ワーカースレッドでエラーが発生したため終了しました
+        case Thread.EXIT_FORCE:   // ワーカースレッドを強制終了しました
+        case Thread.EXIT_TIMEOUT: // ワーカースレッドの終了処理が応答を返さなかったため強制終了しました
         }
     });
 
@@ -201,9 +205,9 @@ thread.close(1000); // ワーカースレッドから適切な応答(yes or no)�
 このままではタイムアウトしてしまいます。
 
 ```js
-// CloseThread3.js
+/// worker.js
 
-var thread = new Thread("", function(event, key, value) {
+var proxy = new ThreadProxy(function(args, event) {
     }, function(yes, no) {
         // 必要な終了処理を行い、安全に終了できる場合は yes() を実行します。
         // yes();
@@ -218,46 +222,46 @@ var thread = new Thread("", function(event, key, value) {
 
 ## MessagePack
 
-[Codec.MessagePack](https://github.com/uupaa/Codec.js/wiki/MessagePack) と組み合わせて使用する例です。
+[MessagePack](https://github.com/uupaa/MessagePack.js/wiki/MessagePack) と組み合わせて使用する例です。
 
 ```js
-    var thread = new Thread("thread11.js");
+    var thread = new Thread("worker.js");
 
-    var packed = Codec.MessagePack.encode({
-            msg: "HELLO",
-            date1: new Date(),
-            date2: null,
-            data: new Uint8Array(10)
+    var packed = MessagePack.encode({
+            msg:    "HELLO",
+            date1:  new Date(),
+            date2:  null,
+            data:   new Uint8Array(10)
         });
 
-    thread.post(null, 1, packed.buffer, [packed.buffer], function(event, key, value) {
-        var result = Codec.MessagePack.decode(new Uint8Array(value));
+    thread.post([packed.buffer], [packed.buffer], function(args, event) {
+        var result = MessagePack.decode(new Uint8Array(args[0]));
         console.log(result.msg);   // -> "HELLO WORLD";
         console.log(result.date1);
         console.log(result.date2);
         console.log(result.data);
-        test.done(pass());
+        // done
     });
 ```
 
 ```js
-// thread11.js
+/// worker.js
 
-importScripts("../node_modules/uupaa.codec.js/lib/Codec.js");
-importScripts("../node_modules/uupaa.codec.js/lib/MessagePack.js");
-importScripts("../lib/Thread.js");
+importScripts("../node_modules/uupaa.messagepack.js/lib/MessagePack.js");
+importScripts("../lib/ThreadProxy.js");
 
-var thread = new Thread("", function(event, key, value) {
-        var obj = Codec.MessagePack.decode(new Uint8Array(value));
+var proxy = new ThreadProxy(function(args, event) {
+        var obj = MessagePack.decode(new Uint8Array(args[0]));
 
         obj.msg += " WORLD";
         obj.date2 = new Date();
         obj.data.set([ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
 
-        var packed = Codec.MessagePack.encode(obj);
+        var packed = MessagePack.encode(obj);
 
-        thread.post(event, key, packed.buffer, [packed.buffer]);
+        proxy.post([packed.buffer], [packed.buffer]);
     }, function(yes, no) {
         yes();
     });
 ```
+
