@@ -14,8 +14,8 @@ thread.post([1, 1], null, postbackMessageHandler);
 thread.post([2, 2], null, postbackMessageHandler);
 
 function postbackMessageHandler(args, event) {
-    console.log({ source: args[0], result: args[1] }); // { source: 1, result: 2 }
-                                                       // { source: 2, result: 4 }
+    console.log(args); // { source: 1, result: 2 }
+                       // { source: 2, result: 4 }
 });
 ```
 
@@ -25,6 +25,6 @@ var proxy = new ThreadProxy(function(args, event) {
         var source = args[0];
         var result = args[1];
 
-        event.postback( [ source, result * 2 ] ); // value の値を2倍にして返します
+        event.postback( { source: source, result: result * 2 } ); // value の値を2倍にして返します
     });
 ```
