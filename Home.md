@@ -19,17 +19,15 @@ Thread.js は JavaScript の [WebWorkers](http://caniuse.com/#feat=webworkers) �
         |                                   |                              |
 
 
+
     <<MainPage>>                            |   <<Worker>>
     ========================================|=============================================
                                             |
-    thread = new Thread("worker.js");           proxy = new ThreadProxy(function(args, event) {
-    // [A]
-    thread.post(args,               --------------> // [B]
-                transfer,
-                function(args) {
-        // [D]                      <-------------- event.postback();  // [C]
-
-    });                                         }, function(yes, no) { yes(); });
+    thread = new Thread("worker.js");       |   proxy = new ThreadProxy(function(args, event) {
+    // [A]                                  |       // [B]
+    thread.post(args, null, function(args) {|
+        // [D]                              |       event.postback(); // [C]
+    });                                     |   }, function(yes, no) { yes(); });
     ```
 
 - ワーカースレッド から メインスレッド へのメッセージの送信は、[`ThreadProxy#post(...)`](./ThreadProxy#threadproxyprototypepost) で行います
@@ -52,12 +50,11 @@ Thread.js は JavaScript の [WebWorkers](http://caniuse.com/#feat=webworkers) �
     <<MainPage>>                            |   <<Worker>>
     ========================================|=============================================
                                             |
-    thread = new Thread("worker.js",            proxy = new ThreadProxy(function(args, event) {
-                        function(args) {  +--------> // [B]
-                                          |
-        // [D]                      <--------------- proxy.post(); // [C]
-    });                                   |     }, function(yes, no) { yes(); });
-    thread.post(); // [A] ----------------+
+    thread = new Thread("worker.js",        |   proxy = new ThreadProxy(function(args, event) {
+                        function(args) {    |       // [B]
+        // [D]                              |       proxy.post(); // [C]
+    });                                     |   }, function(yes, no) { yes(); });
+    thread.post(); // [A]                   |
     ```
 
 - ワーカースレッドのライフサイクル(生成,終了,異常終了)をサポートします
@@ -122,16 +119,16 @@ Thread.js は JavaScript の [WebWorkers](http://caniuse.com/#feat=webworkers) �
     <<MainPage>>                            |   <<Worker>>                                          |   <<Worker>>
     ========================================|=======================================================|===========================================
                                             |                                                       |
-    pool = new ThreadPool();
-    t1 = new Thread("worker.js"); // [A]        proxy = new ThreadProxy(function(args, event) {
-    pool.add(t1); // [B]                            // [F][J]
-                                                }, function(yes, no) { yes(); });
-    t2 = new Thread("worker.js"); // [C]                                                                proxy = new ThreadProxy(function(args, event) {
-    pool.add(t2); // [D]                                                                                    // [H]
-                                                                                                        }, function(yes, no) { yes(); });
-    pool.post();  // [E]
-    pool.post();  // [G]
-    pool.post();  // [I]
+    pool = new ThreadPool();                |                                                       |
+    thread1 = new Thread("worker.js");//[A] |   proxy = new ThreadProxy(function(args, event) {     |
+    pool.add(thread1); // [B]               |       // [F][J]                                       |
+                                            |   }, function(yes, no) { yes(); });                   |
+    thread2 = new Thread("worker.js");//[C] |                                                       |   proxy = new ThreadProxy(function(args, event) {
+    pool.add(thread2); // [D]               |                                                       |       // [H]
+                                            |                                                       |   }, function(yes, no) { yes(); });
+    pool.post();  // [E]                    |                                                       |
+    pool.post();  // [G]                    |                                                       |
+    pool.post();  // [I]                    |                                                       |
     ```
 
 
