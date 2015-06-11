@@ -12,7 +12,7 @@
 <script src="./lib/Thread.js"></script>
 <script>
 
-var thread = new Thread("worker.js");
+var thread = new WebModule.Thread("worker.js");
 
 thread.post(["HELLO"], null, function(args) { // ワーカースレッドに "HELLO" を送る
     console.log(args[0]); // -> "HELLO WORLD";
@@ -32,7 +32,7 @@ thread.post(["HELLO"], null, function(args) { // ワーカースレッドに "HE
 importScripts(./lib/WebModule.js");
 importScripts(./lib/ThreadProxy.js");
 
-var proxy = new ThreadProxy(function(args, event) {
+var proxy = new WebModule.ThreadProxy(function(args, event) {
         // "HELLO" を受け取り "HELLO WORLD" に加工してポストバックします
         event.postback(args[0] + " WORLD");
     });
@@ -48,7 +48,7 @@ var proxy = new ThreadProxy(function(args, event) {
 Transferable Object の機能を使うために、[Thread#post](./Thread#threadprototypepost) の第2引数に `[ArrayBuffer]` を指定しています。
 
 ```js
-var thread = new Thread("worker.js");
+var thread = new WebModule.Thread("worker.js");
 
 var u8 = new Uint8Array(1024);
 
@@ -57,7 +57,7 @@ thread.post([u8.buffer], [u8.buffer]);
 
 ```js
 /// worker.js
-var proxy = new ThreadProxy(function(args, event) {
+var proxy = new WebModule.ThreadProxy(function(args, event) {
         var u8 = new Uint8Array(args[0]); // ArrayBuffer が渡ってくるので Uint8Array に戻します
         //
     });
@@ -73,7 +73,7 @@ var proxy = new ThreadProxy(function(args, event) {
 デコードした結果をメインスレッドに返しています。
 
 ```js
-var thread = new Thread("worker.js", function(args) {
+var thread = new WebModule.Thread("worker.js", function(args) {
     });
 
 thread.post(["http://example.com/a.png"], null, function(args) {
@@ -84,7 +84,7 @@ thread.post(["http://example.com/a.png"], null, function(args) {
 
 ```js
 /// worker.js
-var proxy = new ThreadProxy(function(args, event) {
+var proxy = new WebModule.ThreadProxy(function(args, event) {
         var url = args[0];
 
         var xhr = new XMLHttpRequest();
@@ -96,7 +96,7 @@ var proxy = new ThreadProxy(function(args, event) {
         xhr.send();
 
         function loaded(arrayBuffer, url) {
-            var png = PNG.decode(arrayBuffer);
+            var png = WebModule.PNG.decode(arrayBuffer);
 
             event.postback([png.buffer], [png.buffer]);
         }
@@ -117,7 +117,7 @@ new Thread(, postMessageHandler, closeMessageHandler) のように、インス�
 ワーカースレッド側ではメインスレッドからの終了要求へ応答(YES, NO)を返すことが可能になります。
 
 ```js
-var thread = new Thread("worker.js", function(args) {
+var thread = new WebModule.Thread("worker.js", function(args) {
         //
     }, function closeMessageHandler(exitCode) {
         switch (exitCode) {
@@ -135,7 +135,7 @@ thread.close();
 
 ```js
 /// worker.js
-var thread = new Thread("", function postMessageHandler(args, event) {
+var proxy = new WebModule.ThreadProxy(function postMessageHandler(args, event) {
         //
     }, function closeRequestHandler(yes, no) {
         if (1) {
@@ -151,12 +151,12 @@ var thread = new Thread("", function postMessageHandler(args, event) {
 以下は、ワーカースレッドが自分自身を終了させる例です。
 
 ```js
-var thread = new Thread("worker.js", null, function(exitCode) {
+var thread = new WebModule.Thread("worker.js", null, function(exitCode) {
         switch (exitCode) {
-        case Thread.EXIT_OK:      // 正常終了しました
-        case Thread.EXIT_ERROR:   // ワーカースレッドでエラーが発生したため終了しました
-        case Thread.EXIT_FORCE:   // ワーカースレッドを強制終了しました
-        case Thread.EXIT_TIMEOUT: // ワーカースレッドの終了処理が応答を返さなかったため強制終了しました
+        case WebModule.Thread.EXIT_OK:      // 正常終了しました
+        case WebModule.Thread.EXIT_ERROR:   // ワーカースレッドでエラーが発生したため終了しました
+        case WebModule.Thread.EXIT_FORCE:   // ワーカースレッドを強制終了しました
+        case WebModule.Thread.EXIT_TIMEOUT: // ワーカースレッドの終了処理が応答を返さなかったため強制終了しました
         }
     });
 
@@ -168,7 +168,7 @@ thread.post();
 ```js
 /// worker.js
 
-var proxy = new ThreadProxy(function(args, event) {
+var proxy = new WebModule.ThreadProxy(function(args, event) {
         proxy.close();
     });
 ```
@@ -180,13 +180,13 @@ var proxy = new ThreadProxy(function(args, event) {
 
 
 ```js
-var thread = new Thread("worker.js", function postMessageHandler(args, event) {
+var thread = new WebModule.Thread("worker.js", function postMessageHandler(args, event) {
     }, function closeMessageHandler(exitCode) {
         switch (exitCode) {
-        case Thread.EXIT_OK:      // 正常終了しました
-        case Thread.EXIT_ERROR:   // ワーカースレッドでエラーが発生したため終了しました
-        case Thread.EXIT_FORCE:   // ワーカースレッドを強制終了しました
-        case Thread.EXIT_TIMEOUT: // ワーカースレッドの終了処理が応答を返さなかったため強制終了しました
+        case WebModule.Thread.EXIT_OK:      // 正常終了しました
+        case WebModule.Thread.EXIT_ERROR:   // ワーカースレッドでエラーが発生したため終了しました
+        case WebModule.Thread.EXIT_FORCE:   // ワーカースレッドを強制終了しました
+        case WebModule.Thread.EXIT_TIMEOUT: // ワーカースレッドの終了処理が応答を返さなかったため強制終了しました
         }
     });
 
@@ -200,7 +200,7 @@ thread.close(1000); // ワーカースレッドから適切な応答(yes or no)�
 ```js
 /// worker.js
 
-var proxy = new ThreadProxy(function(args, event) {
+var proxy = new WebModule.ThreadProxy(function(args, event) {
     }, function(yes, no) {
         // 必要な終了処理を行い、安全に終了できる場合は yes() を実行します。
         // yes();
@@ -220,7 +220,7 @@ var proxy = new ThreadProxy(function(args, event) {
 ```js
     var thread = new Thread("worker.js");
 
-    var packed = MessagePack.encode({
+    var packed = WebModule.MessagePack.encode({
             msg:    "HELLO",
             date1:  new Date(),
             date2:  null,
@@ -228,7 +228,7 @@ var proxy = new ThreadProxy(function(args, event) {
         });
 
     thread.post([packed.buffer], [packed.buffer], function(args, event) {
-        var result = MessagePack.decode(new Uint8Array(args[0]));
+        var result = WebModule.MessagePack.decode(new Uint8Array(args[0]));
         console.log(result.msg);   // -> "HELLO WORLD";
         console.log(result.date1);
         console.log(result.date2);
@@ -243,14 +243,14 @@ var proxy = new ThreadProxy(function(args, event) {
 importScripts("../node_modules/uupaa.messagepack.js/lib/MessagePack.js");
 importScripts("../lib/ThreadProxy.js");
 
-var proxy = new ThreadProxy(function(args, event) {
-        var obj = MessagePack.decode(new Uint8Array(args[0]));
+var proxy = new WebModule.ThreadProxy(function(args, event) {
+        var obj = WebModule.MessagePack.decode(new Uint8Array(args[0]));
 
         obj.msg += " WORLD";
         obj.date2 = new Date();
         obj.data.set([ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
 
-        var packed = MessagePack.encode(obj);
+        var packed = WebModule.MessagePack.encode(obj);
 
         proxy.post([packed.buffer], [packed.buffer]);
     }, function(yes, no) {
