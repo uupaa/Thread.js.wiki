@@ -38,10 +38,10 @@ Thread.js は JavaScript の [WebWorkers](http://caniuse.com/#feat=webworkers) �
     | Thread |                              |                       | ThreadProxy |
     +---+----+                              |                       +------+------+
         |                                   |                              |
-        |  Thread.post()                    |                              |
+        |  Thread#post()                    |                              |
        [A]--------------------------------------------------------------> [B]
         |                                   |                              |
-        |                                   |          ThreadProxy.post()  |
+        |                                   |          ThreadProxy#post()  |
        [D] <--------------------------------------------------------------[C]
         |                                   |                              |
         |                                   |                              |
@@ -66,7 +66,7 @@ Thread.js は JavaScript の [WebWorkers](http://caniuse.com/#feat=webworkers) �
     | Thread |              | ThreadProxy |  | ThreadProxy |  | ThreadProxy |  | ThreadProxy |
     +---+----+              +------+------+  +------+------+  +------+------+  +------+------+
         |                          |                |                |                |
-        |     ThreadProxy.close()  |                |                |                |
+        |     ThreadProxy#close()  |                |                |                |
         |<-------------------------+                |                |                |
         |                          x                |                |                |
         |     throw new Error()                     |                |                |
@@ -76,7 +76,7 @@ Thread.js は JavaScript の [WebWorkers](http://caniuse.com/#feat=webworkers) �
         |     (maybe script error)                                   |                |
         |<-----------------------------------------------------------+                |
         |                                                            x                |
-        |                               Thread.close()                                |
+        |                               Thread#close()                                |
         +---------------------------------------------------------------------------->| closeRequestHandler
         |                                                                             +------+
         |                                                                             |      | yes() or no()
