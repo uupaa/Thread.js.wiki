@@ -16,11 +16,11 @@ function Thread(script,                // @arg URLString - Workers script
 }
 ```
 
-- postMessageHandler には postMessageHandler(args:Any, event:Event):void を引数にとるコールバック関数を指定します
-    - postMessageHandler は [ThreadProxy#post](./ThreadProxy#threadproxyprototypepost) から呼ばれます
+- postMessageHandler にはコールバックされる関数 function(args:Any, event:Event):void を指定します
+    - この関数は [ThreadProxy#post](./ThreadProxy#threadproxyprototypepost) から呼ばれます
     - args には、ThreadProxy#post から渡された args がそのまま格納されています
-- closeMessageHandler には closeMessageHandler([exitCode](./ExitCode):Integer):void を引数にとるコールバック関数を指定します
-    - closeMessageHandler はワーカースレッドが終了したタイミングで呼ばれます
+- closeMessageHandler にはコールバックされる関数 function([exitCode](./ExitCode):Integer):void を指定します
+    - この関数はワーカースレッドが終了したタイミングで呼ばれます
 
 ```js
 var thread = new Thread("worker.js", function postMessageHandler(args, event) {
@@ -48,8 +48,8 @@ function Thread_post(args,                     // @arg Any = null - arguments
 
 - args には [Structured cloneがサポートしている型の一覧](https://developer.mozilla.org/en-US/docs/Web/Guide/API/DOM/The_structured_clone_algorithm#Supported_types) にある任意の値を指定できます
 - transfer の要素に ArrayBuffer を指定すると、ArrayBuffer の所有権をワーカースレッドに譲渡することで、ゼロコピーを実現できます。[Transferable](https://github.com/uupaa/Thread.js/wiki/Transferable) を参照してください
-- postbackMessageHandler には postbackMessageHandler(args:Any, event:Event):void を引数にとるコールバック関数を指定できます
-    - [ポストバック](./Postback)があった場合に postbackMessageHandler(args:Any, event:Event):void の形でコールバックされます
+- postbackMessageHandler にはコールバックされる関数 function(args:Any, event:Event):void を指定できます
+    - この関数は [ポストバック](./Postback) のタイミングで呼ばれます
 
 
 ```js
@@ -98,7 +98,7 @@ Thread#close(timeout:Integer = 10000):void を行うとワーカースレッド�
     - timeout に -1 を指定すると即座にワーカースレッドを強制終了し、[exitCode](./ExitCode) を Thread.EXIT_FORCE に設定します
         - -1 を指定した場合は、closeRequestHandler を呼ばずに直接終了させます
 
-[強制終了する例](./Examples#close-thread-by-mainthread) や [タイムアウトさせる例](./Examples#close-thread-by-timeout) を参照してください。
+[強制終了させる例](./Examples#close-thread-by-mainthread) や [タイムアウトさせる例](./Examples#close-thread-by-timeout) を参照してください。
 
 ## Thread.prototype.active
 
@@ -110,6 +110,7 @@ var thread = new Thread("worker.js");
 thread.close();
 
 setTimeout(function() {
-    console.log( thread.active );
+    console.log( thread.active ); // false (maybe)
 }, 1000);
 ```
+
