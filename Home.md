@@ -53,11 +53,11 @@ Thread.js は JavaScript の [WebWorkers](http://caniuse.com/#feat=webworkers) �
     ========================================|=============================================
                                             |
     thread = new Thread("worker.js",            proxy = new ThreadProxy(function(args, event) {
-                        function(args) {    +------> // [B]
-                                            |
+                        function(args) {  +--------> // [B]
+                                          |
         // [D]                      <--------------- proxy.post(); // [C]
-    });                                     |    }, function(yes, no) { yes(); });
-    thread.post(); // [A] ------------------+
+    });                                   |     }, function(yes, no) { yes(); });
+    thread.post(); // [A] ----------------+
     ```
 
 - ワーカースレッドのライフサイクル(生成,終了,異常終了)をサポートします
