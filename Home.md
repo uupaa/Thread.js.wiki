@@ -6,20 +6,31 @@ Thread.js は JavaScript の [WebWorkers](http://caniuse.com/#feat=webworkers) �
     - メッセージの[ポストバック](./Postback)は [`event.postback(...)`](ThreadProxy#eventpostback)) で行います
 
     ```
-    <<Worker>>                <<Proxy>>
-    +--------+             +-------------+
-    | Thread |             | ThreadProxy |
-    +---+----+             +------+------+
-        |                         |
-        |     Thread.post()       |
-        +------------------------>|
-        |                         |
-        |                         |
-        |    event.postback()     |
-        |<------------------------+
-        |                         |
-        |                         |
-        |                         |
+    +--------+                                                        +-------------+
+    | Thread |                                                        | ThreadProxy |
+    +---+----+                                                        +------+------+
+        |                                                                    |
+        |    Thread#post()                                                   |
+       [A]----------------------------------------------------------------> [B]
+        |                                                                    |
+        |                                                                    |
+        |                                                 event.postback()   |
+       [D] <----------------------------------------------------------------[C]
+        |                                                                    |
+        |                                                                    |
+        |                                                                    |
+
+    MainPage                                      Worker
+    ------------------------------------------+--------------------------------------------
+                                              |
+    thread = new Thread("worker.js");         |     proxy = new ThreadProxy(function(args, event) {
+    // [A]                                    |
+    thread.post(args,                       ---->       // [B]
+                transfer,                     |
+                function(args, event) {       |
+        // [D]                              <----       event.postback();  // [C]
+                                              |
+    });                                       |     }, function(yes, no) { yes(); });
     ```
 
 - ワーカースレッド から メインスレッド へのメッセージの送信は、[`ThreadProxy#post(...)`](./ThreadProxy#threadproxyprototypepost) で行います
@@ -121,6 +132,7 @@ JavaScript におけるスレッドモデル(WebWorkers) について以下の�
 - 同時に大量のワーカースレッドを生成するとブラウザがクラッシュします
     - 同時に作成できる数はモバイルデバイスで毎に異なります
     - [安全性を考慮し16個程度に留めてください](https://gist.github.com/uupaa/cccb6a277ee1efc95a30)
+
 
 
 
