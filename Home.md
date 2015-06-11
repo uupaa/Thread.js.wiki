@@ -27,7 +27,7 @@ Thread.js は JavaScript の [WebWorkers](http://caniuse.com/#feat=webworkers) �
     // [A]                                  |       // [B]
     thread.post(args, null, function(args) {|
         // [D]                              |       event.postback(); // [C]
-    });                                     |   }, function(yes, no) { yes(); });
+    });                                     |   });
     ```
 
 - ワーカースレッド から メインスレッド へのメッセージの送信は、[`ThreadProxy#post(...)`](./ThreadProxy#threadproxyprototypepost) で行います
@@ -50,16 +50,17 @@ Thread.js は JavaScript の [WebWorkers](http://caniuse.com/#feat=webworkers) �
     <<MainPage>>                            |   <<Worker>>
     ========================================|=============================================
                                             |
-    thread = new Thread("worker.js",        |   proxy = new ThreadProxy(function(args, event) {
+    thread = new Thread("worker.js",        |   proxy = new ThreadProxy(function(args) {
                         function(args) {    |       // [B]
         // [D]                              |       proxy.post(); // [C]
-    });                                     |   }, function(yes, no) { yes(); });
+    });                                     |   });
     thread.post(); // [A]                   |
     ```
 
-- ワーカースレッドのライフサイクル(生成,終了,異常終了)をサポートします
-    - ワーカースレッドの強制終了や終了理由([exitCode](./ExitCode))を取得できます
-    - ワーカースレッドに安全に終了する機会を与えます。ワーカースレッドは終了を拒否することも可能です
+- ワーカースレッドのライフサイクル(生成/終了)をケアします
+    - ワーカースレッドの強制終了や、終了理由([exitCode](./ExitCode))を取得できます
+    - ワーカースレッドに安全に終了する機会を与えます
+        - ワーカースレッドは必要に応じて終了を引き伸ばしたり、拒否することも可能です
 
     ```
     +--------+              +-------------+  +-------------+  +-------------+  +-------------+
@@ -67,28 +68,27 @@ Thread.js は JavaScript の [WebWorkers](http://caniuse.com/#feat=webworkers) �
     +---+----+              +------+------+  +------+------+  +------+------+  +------+------+
         |                          |                |                |                |
         |     ThreadProxy#close()  |                |                |                |
-        |<-------------------------+                |                |                |
+        | <------------------------+                |                |                |
         |                          x                |                |                |
         |     throw new Error()                     |                |                |
-        |<------------------------------------------+                |                |
+        | <-----------------------------------------+                |                |
         |                                           x                |                |
         |     unchaught exception                                    |                |
         |     (maybe script error)                                   |                |
-        |<-----------------------------------------------------------+                |
+        | <----------------------------------------------------------+                |
         |                                                            x                |
         |                               Thread#close()                                |
-        +---------------------------------------------------------------------------->| closeRequestHandler
+        +---------------------------------------------------------------------------> | closeRequestHandler
         |                                                                             +------+
         |                                                                             |      | yes() or no()
-        |                               postMessage("YES") or postMessage("NO")       |<-----+
-        |<----------------------------------------------------------------------------+
+        |                               postMessage("YES") or postMessage("NO")       | <----+
+        | <---------------------------------------------------------------------------+
         |                                                                             x
         |
     ```
 
 - スレッドプールをサポートします
     - スレッドプールにワーカースレッドを登録し、輪番でジョブを割り当てる事ができます
-
 
     ```
     +------------+              +--------+ +--------+
@@ -122,10 +122,10 @@ Thread.js は JavaScript の [WebWorkers](http://caniuse.com/#feat=webworkers) �
     pool = new ThreadPool();                |                                                       |
     thread1 = new Thread("worker.js");//[A] |   proxy = new ThreadProxy(function(args, event) {     |
     pool.add(thread1); // [B]               |       // [F][J]                                       |
-                                            |   }, function(yes, no) { yes(); });                   |
+                                            |   });                                                 |
     thread2 = new Thread("worker.js");//[C] |                                                       |   proxy = new ThreadProxy(function(args, event) {
     pool.add(thread2); // [D]               |                                                       |       // [H]
-                                            |                                                       |   }, function(yes, no) { yes(); });
+                                            |                                                       |   });
     pool.post();  // [E]                    |                                                       |
     pool.post();  // [G]                    |                                                       |
     pool.post();  // [I]                    |                                                       |
@@ -153,7 +153,3 @@ JavaScript におけるスレッドモデル(WebWorkers) について以下の�
 - 同時に大量のワーカースレッドを生成するとブラウザがクラッシュします
     - 同時に作成できる数はモバイルデバイスで毎に異なります
     - [安全性を考慮し16個程度に留めてください](https://gist.github.com/uupaa/cccb6a277ee1efc95a30)
-
-
-
-
