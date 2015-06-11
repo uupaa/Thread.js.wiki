@@ -17,7 +17,8 @@ var pool = new ThreadPool([
             new Thread("worker.js"),
         ]);
 
-pool.post(["HELLO"]);
+pool.post(["HELLO"], null, function postbackMessageHandler(args) {
+});
 ```
 
 
