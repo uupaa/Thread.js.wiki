@@ -90,7 +90,7 @@ var proxy = new ThreadProxy(function postMessageHandler(args, event) {
 
 Thread#close(timeout:Integer = 10000):void を行うとワーカースレッドを終了させる事ができます。
 
-- Thread#close(...) を実行すると、[ThreadProxy の closeRequestHandler](./ThreadProxy#new-threadproxy)(yes, no) が呼ばれます
+- Thread#close(...) を実行すると、ThreadProxy の [closeRequestHandler](./ThreadProxy#new-threadproxy)(yes, no) が呼ばれます
     - [メインスレッドからワーカースレッドをクローズする](./Examples#close-thread-by-mainthread) を参照してください
 
 - timeout にはワーカースレッドが終了するまでの待機時間をms単位で指定できます。1000を指定すると1秒間待機します
