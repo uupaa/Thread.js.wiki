@@ -23,7 +23,7 @@ pool.post(["HELLO"]);
 
 ## ThreadPool.prototype.post
 
-ThreadPool#post(args:Any, postback:Function = null, transfer:TransferableObjectArray = null):void は、ワーカースレッドにメッセージを送信します。  
+ThreadPool#post(args:Any, transfer:TransferableObjectArray = null, postbackMessageHandler:Function = null):void は、ワーカースレッドにメッセージを送信します。  
 
 このメソッドは、スレッドプール内のスレッドを順番に使い [Thread#post](./Thread#threadprototypepost) を行います。
 引数についても [Thread#post](./Thread#threadprototypepost) と同様です。
