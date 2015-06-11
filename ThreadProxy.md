@@ -16,15 +16,15 @@ function ThreadProxy(postMessageHandler,    // @arg Function - post message hand
 }
 ```
 
-- postMessageHandler には postMessageHandler(args:Any, event:Event):void を引数にとるコールバック関数を指定します
-    - postMessageHandler は [Thread#post](./Thread#threadprototypepost) から呼ばれます
+- postMessageHandler にはコールバックされる関数 function(args:Any, event:Event):void を指定します
+    - この関数は [Thread#post](./Thread#threadprototypepost) から呼ばれます
     - args には Thread#post から渡された args がそのまま格納されています
-- closeRequestHandler には closeRequestHandler(yes:Function, no:Function):void を引数にとるコールバック関数を指定します
-    - closeRequestHandler は [Thread#close](./Thread#threadprototypeclose) から呼ばれます
+- closeRequestHandler にはコールバックされる関数 function(yes:Function, no:Function):void を指定します
+    - この関数は [Thread#close](./Thread#threadprototypeclose) から呼ばれます
     - 速やかに終了処理を行い yes() を実行すると、ワーカースレッドを安全に終了することができます
     - 即座に終了できない場合は no() を実行すると、終了要求を拒否できます。
     - 非同期処理を実行中などで終了できない場合は no() を実行し、安全に終了可能になったタイミングで [ThreadProxy#close](#threadproxyprototypeclose) を実行し、自分自身を終了させてください
-    - [Thread#close](./Thread#threadprototypeclose) で指定された timeout 時間を過ぎても yes() または no() を実行しない場合は、ワーカースレッドが強制終了します
+    - [Thread#close](./Thread#threadprototypeclose) で指定された timeout 時間を過ぎても yes() や no() が実行されない場合は、ワーカースレッドは強制終了されられます
 
 ```js
 var thread = new ThreadProxy(function postMessageHandler(args, event) {
@@ -57,4 +57,5 @@ ThreadProxy#close():void を行うとワーカースレッドを終了させる�
     - exitCode は Thread.EXIT_OK になります
 
 [こちらの例](./Examples#close-thread-by-workerthread) を参照してください。
+
 
