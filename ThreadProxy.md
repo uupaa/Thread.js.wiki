@@ -56,6 +56,6 @@ ThreadProxy#close():void を行うとワーカースレッドを終了させる�
 - ワーカースレッド自身を終了させ、メインスレッドの [closeMessageHandler](./Thread#new-thread)([exitCode](./ExitCode)) コールバックします
     - exitCode は Thread.EXIT_OK になります
 
-[こちらの例](./Examples#close-thread-by-workerthread) を参照してください。
+[Close Thread by WorkerThread](./Examples#close-thread-by-workerthread) を参照してください。
 
 
