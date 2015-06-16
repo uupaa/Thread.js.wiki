@@ -1,4 +1,10 @@
+# API
+
 Thread.js の API の一覧です。[ユースケース](./Examples) も参照してください。
+
+Thread オブジェクトは WebModule 名前空間に配置されています。  
+利用時は `window.WebModule.Thread.xxx` と記述してください。
+
 
 - [new Thread](#new-thread) インスタンスを作成します
 - [Thread#post](#threadprototypepost) ワーカースレッドにメッセージを送信します
@@ -113,4 +119,3 @@ setTimeout(function() {
     console.log( thread.active ); // false (maybe)
 }, 1000);
 ```
-
