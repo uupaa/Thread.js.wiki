@@ -1,10 +1,13 @@
-# API
+## Namespace
+
+Thread オブジェクトは、WebModule 名前空間以下に配置(`GLOBAL.WebModule.Thread`)されています。  
+[GLOBAL 名前空間](https://github.com/uupaa/WebModule/wiki/WebModuleIdiom)に直接配置(`GLOBAL.Thread`)するには、Thread.js を読み込む前に [`WebModule.publish = true;`](https://github.com/uupaa/WebModule/wiki/WebModule.js) を実行してください。
+
+
+
+## API
 
 Thread.js の API の一覧です。[ユースケース](./Examples) も参照してください。
-
-Thread オブジェクトは WebModule 名前空間に配置されています。  
-利用時は `window.WebModule.Thread.xxx` と記述してください。
-
 
 - [new Thread](#new-thread) インスタンスを作成します
 - [Thread#post](#threadprototypepost) ワーカースレッドにメッセージを送信します
