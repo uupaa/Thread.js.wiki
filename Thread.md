@@ -1,3 +1,5 @@
+Thread は MainThread 上で動作するように設計されたクラスです。
+
 ## Namespace
 
 Entity of Thread module is located in the global.WebModule.Thread.  
@@ -5,6 +7,8 @@ If you want [publish to global namespace](https://github.com/uupaa/WebModule/wik
 
 > Thread モジュールの実体は、global.WebModule.Thread にあります。  
 > [global 名前空間に直接公開](https://github.com/uupaa/WebModule/wiki/WebModule.js#publish-to-global)する事もできます。その場合は global.Thread でもアクセス可能になります。
+
+
 
 
 ## API
