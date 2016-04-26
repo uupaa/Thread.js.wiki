@@ -3,7 +3,7 @@ Thread.js は JavaScript の [WebWorkers](http://caniuse.com/#feat=webworkers) �
 - メインスレッド(MainThread)と、メインスレッドから生成したワーカースレッド(WorkerThread)との間でメッセージのやり取りができます
 - ワーカースレッド の生成は、[`new Thread(...)`](./Thread) で行います
 - メインスレッド から ワーカースレッド へのメッセージの送信は、[`Thread#post(...)`](./Thread#threadprototypepost) で行います
-    - ワーカースレッドからメインスレッドへのメッセージの[ポストバック](./Postback)は [`event.postback(...)`](ThreadProxy#eventpostback) で行います
+    - ワーカースレッドからメインスレッドを呼び出す([ポストバック](./Postback)機能)は [`event.postback(...)`](ThreadProxy#eventpostback) で行います
 
     ```
     +--------+                              |                       +-------------+
@@ -31,7 +31,7 @@ Thread.js は JavaScript の [WebWorkers](http://caniuse.com/#feat=webworkers) �
     ```
 
 - ワーカースレッド から メインスレッド へのメッセージの送信は、[`ThreadProxy#post(...)`](./ThreadProxy#threadproxyprototypepost) で行います
-    - ポストバック機能はありません
+    - ワーカースレッドからメインスレッドを呼び出し、結果を受け取る(ポストバック)機能はありません
 
     ```
     +--------+                              |                       +-------------+
