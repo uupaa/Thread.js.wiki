@@ -1,4 +1,6 @@
-ThreadProxy の API の一覧です。
+ThreadProxy は、 WebWorker 上で動作するように設計されたクラスです。
+
+## API
 
 - [new ThreadProxy](#new-threadproxy) インスタンスを作成します
 - [event.postback](#eventpostback) メッセージを[ポストバック](./Postback)します。
