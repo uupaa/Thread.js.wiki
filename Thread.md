@@ -1,9 +1,10 @@
 ## Namespace
 
-Thread オブジェクトは、WebModule 名前空間以下に配置(`WebModule.Thread`)されています。  
+Entity of Thread module is located in the global.WebModule.Thread.  
+If you want [publish to global namespace](https://github.com/uupaa/WebModule/wiki/WebModule.js#publish-to-global).
 
-Thread.js を読み込む前に [`WebModule.publish = true;`](https://github.com/uupaa/WebModule/wiki/WebModule.js) を行うと、
-Thread オブジェクトを [GLOBAL 名前空間以下に直接配置](https://github.com/uupaa/WebModule/wiki/WebModule.js#publish-to-global) できます。
+> Thread モジュールの実体は、global.WebModule.Thread にあります。  
+> [global 名前空間に直接公開](https://github.com/uupaa/WebModule/wiki/WebModule.js#publish-to-global)する事もできます。その場合は global.Thread でもアクセス可能になります。
 
 
 ## API
