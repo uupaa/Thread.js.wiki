@@ -2,13 +2,13 @@ ThreadPool は MainThread 上で動作するように設計されたクラスで
 
 ## API
 
-- [new ThreadPool](#threadpool) スレッドプールを作成します
+- [new ThreadPool](#new-threadpool) スレッドプールを作成します
 - [ThreadPool#post](#threadpoolprototypepost) プールされている Thread を順番に使用しワーカースレッドにメッセージを送信します
 - [ThreadPool#add](#threadpoolprototypeadd) スレッドプールに Thread のインスタンスを追加します
 - [ThreadPool#remove](#threadpoolprototyperemove) スレッドプールから Thread のインスタンスを削除します
 - [ThreadPool#clear](#threadpoolprototypeclear) スレッドプールをクリアします
 
-## ThreadPool
+## new ThreadPool
 
 new ThreadPool(threads:ThreadArray = []):ThreadPool は、[Thread](./Thread#new-thread) のインスタンスを格納するスレッドプールを作成します。
 
