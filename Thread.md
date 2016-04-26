@@ -1,4 +1,5 @@
-Thread は MainThread 上で動作するように設計されたクラスです。
+Thread は MainThread 上で動作するように設計されたクラスです。[ユースケース](./Examples) も参照してください。
+
 
 ## Namespace
 
@@ -8,12 +9,7 @@ If you want [publish to global namespace](https://github.com/uupaa/WebModule/wik
 > Thread モジュールの実体は、global.WebModule.Thread にあります。  
 > [global 名前空間に直接公開](https://github.com/uupaa/WebModule/wiki/WebModule.js#publish-to-global)する事もできます。その場合は global.Thread でもアクセス可能になります。
 
-
-
-
 ## API
-
-Thread.js の API の一覧です。[ユースケース](./Examples) も参照してください。
 
 - [new Thread](#new-thread) インスタンスを作成します
 - [Thread#post](#threadprototypepost) ワーカースレッドにメッセージを送信します
