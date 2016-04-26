@@ -1,4 +1,4 @@
-ThreadProxy は、 WebWorker 上で動作するように設計されたクラスです。
+ThreadProxy は WebWorker 上で動作するように設計されたクラスです。
 
 ## API
 
