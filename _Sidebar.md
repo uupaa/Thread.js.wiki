@@ -1,6 +1,6 @@
-[Home](./Home)
+[Spec](./Home)
 
-- [API](./Thread)
+- [API Spec](./Thread)
   - [ThreadProxy API](./ThreadProxy)
   - [ThreadPool API](./ThreadPool)
   - [Examples](./Examples)
