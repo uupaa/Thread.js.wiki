@@ -1,8 +1,9 @@
 [Spec](./Home)
 
-- [API Spec](./Thread)
-  - [ThreadProxy API](./ThreadProxy)
+- API Spec
+  - [Thread API](./Thread)
   - [ThreadPool API](./ThreadPool)
+  - [ThreadProxy API](./ThreadProxy)
   - [Examples](./Examples)
 - [ExitCode](./ExitCode)
 - [Postback](./Postback)
