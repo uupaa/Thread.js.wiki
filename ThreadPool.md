@@ -1,4 +1,6 @@
-Thread.js の ThreadPool API の一覧です。
+ThreadPool は MainThread 上で動作するように設計されたクラスです。
+
+## API
 
 - [new ThreadPool](#threadpool) スレッドプールを作成します
 - [ThreadPool#post](#threadpoolprototypepost) プールされている Thread を順番に使用しワーカースレッドにメッセージを送信します
