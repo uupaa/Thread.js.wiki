@@ -29,8 +29,8 @@ thread.post(["HELLO"], null, function(args) { // ワーカースレッドに "HE
 
 ```js
 /// worker.js
-importScripts(./lib/WebModule.js");
-importScripts(./lib/ThreadProxy.js");
+importScripts("./lib/WebModule.js");
+importScripts("./lib/ThreadProxy.js");
 
 var proxy = new WebModule.ThreadProxy(function(args, event) {
         // "HELLO" を受け取り "HELLO WORLD" に加工してポストバックします
