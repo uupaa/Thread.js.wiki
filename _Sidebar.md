@@ -1,4 +1,4 @@
-[Spec](./Home)
+[Overview](./Home)
 
 - API Spec
   - [Thread API](./Thread)
